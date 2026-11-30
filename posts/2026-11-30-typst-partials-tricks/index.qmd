@@ -16,6 +16,12 @@ extensions:
     output-directory: ./assets/typst-render
     format: svg
     cache: false
+    background:
+      light: "#fafafa"
+      dark: "#161616"
+    foreground:
+      light: "#111827"
+      dark: "#f5f5f4"
 ---
 
 A few weeks ago, I saw someone ask for resources to customise the cover page of a Quarto Typst book.
@@ -65,12 +71,13 @@ If you want to go further and package your partials as an extension, my post on 
 ::: {.callout-note}
 
 I made the screenshots and ran every test in this post with Quarto 1.11.9, the current stable release, which ships Typst 0.15.1.
-I did not test other versions.
 
 :::
 
 The demo has no `_quarto.yml`.
-The demo is a short report, `_report.qmd`, whose front matter holds the `title`, `subtitle`, `kicker`, `date`, `lang` and `number-sections` keys.
+The demo is a short report, `_report.qmd`, whose front matter holds the `title`, `subtitle`, `category`, `date`, `lang` and `number-sections` keys.
+The leading underscore tells Quarto to skip the file when it renders this website, so the report does not become a page of the blog.
+In your own project, you can name it `report.qmd`.
 Add this `format` block to that front matter to build it with all ten partials, as they stand after the last trick.
 
 ```{.yaml filename="format block of each step"}
@@ -112,10 +119,10 @@ In the diagram, an arrow points from a partial to the one it needs.
 //| height: 6cm
 #import "@preview/fletcher:0.6.0": diagram, node, edge
 #set text(size: 9pt)
-#let part(pos, name, label) = node(pos, text(size: 8pt)[#label], name: name, shape: rect, corner-radius: 3pt, inset: 6pt, stroke: 0.7pt, fill: luma(200).transparentize(70%))
+#let part(pos, name, label) = node(pos, text(size: 8pt)[#label], name: name, shape: rect, corner-radius: 3pt, inset: 6pt, stroke: 0.7pt + _typst_render_foreground, fill: _typst_render_foreground.transparentize(90%))
 #diagram(
-  node-stroke: 0.7pt,
-  edge-stroke: 0.7pt,
+  node-stroke: 0.7pt + _typst_render_foreground,
+  edge-stroke: 0.7pt + _typst_render_foreground,
   spacing: (5mm, 11mm),
   part((3, 0), <t1>, [1 Tokens]),
   part((0, 1), <t2>, [2 Header and footer]),
@@ -170,11 +177,13 @@ Without the blank line, Pandoc glues the end of one partial to the start of the 
 | --- | --- | --- |
 | Setup | One line of YAML per file. | One line of YAML per file, plus one `$name.typ()$` call in a partial that you override. |
 | Where the file lands | After Quarto's own Typst setup and before `page.typ` and `typst-show.typ`. | Where you call it. |
-| Pandoc variables | No. The file is pasted as it is, and `$kicker$` stays as text. | Yes. `$title$` or `$if(kicker)$` work, so a partial can read the YAML. |
+| Pandoc variables | No. The file is pasted as it is, and `$category$` stays as text. | Yes. `$title$` or `$if(category)$` work, so a partial can read the YAML. |
 | What it replaces | Nothing. | The default partial that you override, here `typst-show.typ`. |
 | In a book | Works, as the book section shows. | Overriding `typst-show.typ` removes the setup of orange-book. |
 | In an extension | The user has to list the files. | The extension lists them once, and the format gets them with it. |
 | Upkeep | None. Quarto's own partials keep working. | You own the partial that you override. Compare it with Quarto's default at every release, or you can miss its fixes and new features. |
+
+: {tbl-colwidths="[16,34,50]"}
 
 ::: {.callout-tip}
 
@@ -226,7 +235,7 @@ Add a quiet running header and a page number in the form `n / total`.
 
 1. A slot for the footer text colour, so that [Page Stripes](#page-stripes) can turn it white on a dark band.
 2. `Finance` is the label of the demo.
-   If you load this partial with `template-partials`, as in [Two Ways to Load a Partial](#loading), write `[$kicker$]` and the label comes from the `kicker` key of the YAML.
+   If you load this partial with `template-partials`, as in [Two Ways to Load a Partial](#loading), write `[$category$]` and the label comes from the `category` key of the YAML.
 
 | Before | After |
 | :---: | :---: |
@@ -329,15 +338,15 @@ I find it easier to read when "Table 1" and the caption text look different, so 
 
 ## What I left out
 
-I first wrote a partial that justified the text and set the language.
-Quarto already justifies text, and it reads `lang` from the YAML, so that partial added nothing.
-Set `lang: en-GB` in the document and Typst uses it for hyphenation.
+You do not need a partial for justified text or for the language.
+Quarto justifies text by default.
+Set `lang: en-GB` in the YAML and Typst uses it for hyphenation.
 
 :::
 
 ## Title Block {#title-block}
 
-Replace the default title with a kicker, a title, a short rule, a subtitle and a date.
+Replace the default title with a title, a subtitle, a line that holds the category and the date, and a thin rule under them.
 
 ```{.typst include="typst/partials/7-title-block.typ" filename="partials/7-title-block.typ"}
 ```
@@ -350,7 +359,7 @@ Quarto loads that file with `template-partials`.
 
 | Before | After |
 | :---: | :---: |
-| ![The first page with a centred title, subtitle and date](assets/step6-p1.png){.lightbox group="typst-tricks" width="260px"} | ![The first page with a small blue Finance kicker, a left-aligned title, a short blue rule, the subtitle and the date](assets/step7-p1.png){.lightbox group="typst-tricks" width="260px"} |
+| ![The first page with a centred title, subtitle and date](assets/step6-p1.png){.lightbox group="typst-tricks" width="260px"} | ![The first page with a left-aligned title, the subtitle, a muted line with Finance and the date, and a thin grey rule under them](assets/step7-p1.png){.lightbox group="typst-tricks" width="260px"} |
 
 ::: {.callout-warning}
 
@@ -360,12 +369,12 @@ This file replaces Quarto's [default `typst-show.typ`](https://github.com/quarto
 That includes fonts, the table of contents and brand settings.
 Read the default before you copy mine, and keep what you need.
 
-`$title$` and `$kicker$` are Pandoc variables.
-Pandoc fills them from the YAML, and `kicker` is a custom field that I added to the document.
+`$title$` and `$category$` are Pandoc variables.
+Pandoc fills them from the YAML, and `category` is a custom field that I added to the document.
 My file does not pass the title to `article()`, which then sets the document title to nothing.
 So I set it below the `article()` call with `#set document(title: [$title$])`.
 The PDF then keeps its title for screen readers and for the running header.
-The short rule under the title is wrapped in `pdf.artifact()` to state that it is decoration.
+The thin rule under the title block is wrapped in `pdf.artifact()` to state that it is decoration.
 Typst already treats a line as an artifact, so the wrapper is optional here.
 
 :::
@@ -409,7 +418,7 @@ Give the title block a page of its own, centred vertically, with no header or fo
 
 | Before | After |
 | :---: | :---: |
-| ![The first page with the title block above the first section and stripes at the top and bottom](assets/step8-p1.png){.lightbox group="typst-tricks" width="260px"} | ![A cover page with only the kicker, title, subtitle and date, centred vertically on a white page](assets/step9-p1.png){.lightbox group="typst-tricks" width="260px"} |
+| ![The first page with the title block above the first section and stripes at the top and bottom](assets/step8-p1.png){.lightbox group="typst-tricks" width="260px"} | ![A cover page with only the title, subtitle, category and date, centred vertically on a white page](assets/step9-p1.png){.lightbox group="typst-tricks" width="260px"} |
 
 ::: {.callout-note}
 
@@ -456,6 +465,8 @@ I tested the partials in a book made with `quarto create project book`, with Qua
 | Header and Footer | The footer works. The orange-book header stays, because the template sets it after your partial. |
 | Page Stripes | Works on every page, cover included. Load the footer partial before it, because that one holds the `footer-ink` state. Without it, the build stops with `unknown variable: footer-ink`. |
 | Title Block, Cover Page, Cover Decoration | Do not use them. They replace `typst-show.typ`, which holds the setup of orange-book, and the book then renders as a single page. |
+
+: {tbl-colwidths="[28,72]"}
 
 The tricks style the pages of a book, but not its cover.
 Four routes reach the cover, from the lightest to the heaviest.

@@ -7,7 +7,7 @@ $endif$  sectionnumbering: $if(section-numbering)$"$section-numbering$"$else$non
 #set document(title: [$title$])
 #title-block(
   title: [$title$],
-$if(kicker)$  kicker: [$kicker$],
+$if(category)$  category: [$category$],
 $endif$$if(subtitle)$  subtitle: [$subtitle$],
 $endif$$if(date)$  date: [$date$],
 $endif$)
