@@ -23,12 +23,10 @@
   )),
 )
 
-#place(top + left, dx: 0.5in, dy: 1.0in, block(width: 3.3in)[
-  #text(size: 9pt, weight: "bold", tracking: 0.14em, fill: gold)[QUARTO AND TYPST]
-  #v(0.6em)
-  #text(font: ("Source Serif 4", "Charter"), size: 27pt, weight: "bold")[Professional and accessible PDFs]
-  #v(0.8em)
-  #text(size: 11pt, fill: muted)[Ten small Typst partials. One file per trick.]
+#place(horizon + left, dx: 0.5in, block(width: 3.3in)[
+  #text(font: ("Source Serif 4", "Charter"), size: 27pt, weight: "bold")[Professional and Accessible PDFs]
+  #v(1.5em)
+  #text(size: 11pt, fill: muted)[Ten small Typst partials tricks for Quarto.]
 ])
 
 #sheet(1, 4.2in, 0.55in, -4deg)
