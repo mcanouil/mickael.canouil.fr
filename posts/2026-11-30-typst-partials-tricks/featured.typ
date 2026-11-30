@@ -5,7 +5,7 @@
 //   quarto typst compile featured.typ featured.png --ppi 300
 
 #let ink = rgb("#111827")
-#let gold = rgb("#b5830a")
+#let gold = rgb("#8a6307")
 #let paper = rgb("#fafafa")
 #let muted = rgb("#4b5563")
 

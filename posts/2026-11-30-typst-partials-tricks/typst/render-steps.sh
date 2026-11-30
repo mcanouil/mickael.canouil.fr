@@ -9,6 +9,10 @@ last=10
 cd "$here"
 mkdir -p _steps "$assets"
 quarto --version
+command -v pdfinfo >/dev/null || {
+	echo "error: pdfinfo not found; install poppler." >&2
+	exit 1
+}
 
 body="$(awk 'BEGIN { n = 0 } /^---$/ && n < 2 { n++; next } n >= 2' _report.qmd)"
 head_yaml="$(awk 'BEGIN { n = 0 } /^---$/ { n++; next } n == 1' _report.qmd)"

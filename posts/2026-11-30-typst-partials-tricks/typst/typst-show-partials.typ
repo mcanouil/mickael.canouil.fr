@@ -6,7 +6,8 @@ $3-headings.typ()$
 
 #show: doc => article(
   title: [$title$],
-  lang: "en",
-  region: "GB",
+  lang: "$if(lang)$$lang$$else$en$endif$",
+$if(region)$  region: "$region$",
+$endif$  sectionnumbering: $if(section-numbering)$"$section-numbering$"$else$none$endif$,
   doc,
 )
