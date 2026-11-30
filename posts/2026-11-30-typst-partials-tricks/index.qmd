@@ -34,7 +34,7 @@ They make a PDF look professional, and none of them makes it less accessible.
 Professional does not mean inaccessible.
 Each one is a separate file that you can copy and edit.
 They work on any Quarto Typst document, but a book needs [a few changes](#book).
-Each callout titled "Accessibility" explains how that trick keeps the PDF accessible.
+Most tricks have a callout titled "Accessibility" that explains how the trick keeps the PDF accessible.
 
 ![](featured.png){
   .img-featured
@@ -70,12 +70,13 @@ If you want to go further and package your partials as an extension, my post on 
 
 ::: {.callout-note}
 
-I made the screenshots and ran every test in this post with Quarto 1.11.9, the current stable release, which ships Typst 0.15.1.
+The demo builds with Quarto 1.11.9, the current stable release, which ships Typst 0.15.1.
+I rendered the screenshots with a development build of Quarto that ships the same Typst version.
 
 :::
 
 The demo has no `_quarto.yml`.
-The demo is a short report, `_report.qmd`, whose front matter holds the `title`, `subtitle`, `category`, `date`, `lang` and `number-sections` keys.
+The demo is a short report, `_report.qmd`, whose front matter holds the `title`, `subtitle`, `category`, `date`, `date-format`, `lang`, `region` and `number-sections` keys.
 The leading underscore tells Quarto to skip the file when it renders this website, so the report does not become a page of the blog.
 In your own project, you can name it `report.qmd`.
 Add this `format` block to that front matter to build it with all ten partials, as they stand after the last trick.
@@ -239,8 +240,8 @@ Add a quiet running header and a page number in the form `n / total`.
 ```
 
 1. A slot for the footer text colour, so that [Page Stripes](#page-stripes) can turn it white on a dark band.
-2. `Finance` is the label of the demo.
-   If you load this partial with `template-partials`, as in [Two Ways to Load a Partial](#loading), write `[$category$]` and the label comes from the `category` key of the YAML.
+2. `Finance` is the category of the demo, written into the partial.
+   If you load this partial with `template-partials`, as in [Two Ways to Load a Partial](#loading), write `[$category$]` and the category comes from the `category` key of the YAML.
 
 ::: {.callout-note}
 
@@ -286,15 +287,15 @@ Show code in a calm light block that never splits across pages and never turns c
 
 ::: {.callout-note}
 
-## Accessibility: Ligatures and page breaks
+## Accessibility: Size, ligatures and page breaks
 
 Code that looks different from what you typed is hard to read.
 With only `ligatures: false`, Fira Code still drew `|>` as a triangle, so I also turn off the `calt` feature with `features: ("calt": 0)`.
 The symbols `!=`, `<-` and `>=` then show as typed.
 The `breakable: false` setting keeps a block on one page.
 This matters most in teaching materials, where learners must see exactly the characters they have to type.
-Code text is `0.8em` of the body, which is 8.8 pt, so it is a little under 9 pt.
-You can enlarge it with `#show raw: set text(size: 9.5pt)`, and I use points there because an `em` value would apply to the already reduced size.
+The partial sets the code text to 9.5 pt, because the default `0.8em` of the body is 8.8 pt, a little under 9 pt.
+I use points there, because an `em` value would apply to the already reduced size.
 
 :::
 
@@ -364,7 +365,7 @@ Quarto loads that file with `template-partials`.
 
 ::: {.callout-warning}
 
-## The only `typst-show.typ` override
+## The `typst-show.typ` of the demo
 
 This file replaces Quarto's [default `typst-show.typ`](https://github.com/quarto-dev/quarto-cli/blob/main/src/resources/formats/typst/pandoc/quarto/typst-show.typ), so it drops what the default does.
 That includes fonts, the table of contents and brand settings.
@@ -469,8 +470,8 @@ I tested the partials in a book made with `quarto create project book`, with Qua
 
 : {tbl-colwidths="[28,72]"}
 
-The tricks style the pages of a book, but not its cover.
-Four routes reach the cover, from the lightest to the heaviest.
+The tricks style the pages of a book, and Page Stripes also paints the cover, but none of them changes the layout of the cover.
+Four routes change the cover, from the lightest to the heaviest.
 
 ### Change the Cover with a Brand File {#book-brand}
 
@@ -480,8 +481,8 @@ It also passes `logo.medium`, which the package puts at the top of the cover, 3 
 
 ### Decorate the Cover Page {#book-decorate}
 
-The tricks cannot reach the cover, because orange-book draws it as the first page.
-The decoration has to target that page.
+The tricks do not target the cover, because orange-book draws it as the first page.
+To decorate that page alone, a partial has to target it.
 This partial paints the stripes and the band on page 1 only, in the same way as the cover of the demo.
 It overrides nothing, so it is the lighter option.
 
