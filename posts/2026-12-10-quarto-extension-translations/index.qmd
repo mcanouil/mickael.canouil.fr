@@ -1,0 +1,242 @@
+---
+title: "Quarto Extensions: One Format, Several Languages"
+description: |
+  Quarto 1.12 lets a format extension ship its own text in several languages.
+  This post builds a small postcard format in English and French, renders both postcards from one document, then shows how I use the same files in my own extensions.
+date: "2026-12-10"
+categories: [quarto, extensions, typst, lua]
+image: featured.png
+image-alt: |
+  Social card for the post.
+  On the left, the title "One Format, Several Languages" with the line "Translations inside a Quarto extension, with lang: fr."
+  On the right, two postcards from the demo format.
+  The English one says "Hello from Lille", "Postage paid" and "To".
+  The French one says "Coucou de Lille", "Port payé" and "À".
+engine: markdown
+---
+
+What if your format could speak several languages?
+With Quarto 1.12, a format extension can carry its text in English, French or any other language, and the document picks the right one with `lang`.
+
+![](featured.png){
+  .img-featured
+  .img-fluid
+  fig-align="center"
+  fig-alt='{{< meta image-alt >}}'
+  width="600px"
+}
+
+::: {.callout-important}
+
+## Quarto Version
+
+Everything in this post needs Quarto 1.12.1 or later.
+At the time of writing, Quarto 1.12 is a pre-release, available from the [Quarto releases page](https://github.com/quarto-dev/quarto-cli/releases).
+
+:::
+
+## History
+
+Quarto has had a `language` option for a long time.
+It sets the text Quarto writes for you, such as "Table of contents" or "Figure", and it already comes in many languages.
+An extension can add its own keys there, but until recently these keys reached a Lua filter and not a template.
+
+Three changes made the rest possible:
+
+- Quarto 1.10 added the `$quarto.language.<key>$` variable to Pandoc templates (quarto-dev/quarto-cli#14530, by Christophe Dervieux).
+- Quarto 1.11 fixed custom keys, which Quarto accepted and then dropped, so they now reach the templates too (quarto-dev/quarto-cli#14773).
+- Quarto 1.12.1 reads the language file of a format extension from the extension folder, and loads `_language-fr.yml` next to `_language.yml` when the document sets `lang: fr` (quarto-dev/quarto-cli#15274).
+
+I wrote the last two because I wanted them for my own extensions.
+Before quarto-dev/quarto-cli#15274, an extension that set `language: _language.yml` stopped the render with a "does not exist" error, because Quarto looked for the file in the wrong folder.
+
+## The Postcard Format
+
+Let's build a small Typst format: a postcard.
+The author writes the message, and the format writes the rest: a greeting, a stamp, the address label, and the label of a postscript.
+
+The extension has five files:
+
+```txt
+_extensions/postcard/
+├── _extension.yml
+├── _language.yml
+├── _language-fr.yml
+├── postcard.lua
+└── typst-show.typ
+```
+
+The `_extension.yml` file points to the language file, next to the Lua filter and the Typst partial:
+
+```{.yaml include="assets/_extensions/postcard/_extension.yml" filename="_extension.yml"}
+```
+
+## The Language Files
+
+`_language.yml` holds the default text, in English:
+
+```{.yaml include="assets/_extensions/postcard/_language.yml" filename="_language.yml"}
+```
+
+`_language-fr.yml` holds the same keys in French:
+
+```{.yaml include="assets/_extensions/postcard/_language-fr.yml" filename="_language-fr.yml"}
+```
+
+The file name is the name of the language file, a hyphen, and the language code.
+Quarto reads `_language.yml` first, then the file for the language of the document on top of it.
+
+A few things to know about how Quarto picks the language file:
+
+- `lang: fr-CA` uses `_language-fr.yml`, as there is no `_language-fr-CA.yml`.
+- `lang: de` has no German file here, so the postcard stays in English, while the text from Quarto itself is in German.
+- A key missing from `_language-fr.yml` falls back to the English text.
+
+Prefix your keys with the name of your extension, as `postcard-` here, so they do not clash with the keys of Quarto or of another extension.
+
+## Strings in the Typst Template
+
+The greeting, the stamp and the address label are fixed parts of the card, so the template writes them.
+A Typst partial reads the strings with `$quarto.language.<key>$`:
+
+```{.typst include="assets/_extensions/postcard/typst-show.typ" filename="typst-show.typ"}
+```
+
+First, the string goes inside a raw block, `` `...`.text ``.
+A translation can contain a quote or a `#`, and Typst would read it as code.
+The raw block keeps the text as text.
+
+Then, the greeting includes the city, which comes from the `place` field of the document and not from the language file.
+The language file holds a `{place}` marker, and Typst swaps it for the value of `place` with `replace`.
+Each translation can put the marker where its grammar needs it.
+
+Finally, a custom `typst-show.typ` replaces the one from Quarto, which passes `lang` to the template.
+Pass it again with `set text(lang: "$lang$")` so that Typst hyphenates and quotes in the right language.
+Keep the `$if(lang)$` guard, as a document without `lang` would give `lang: ""`, and Typst stops with:
+
+```txt
+error: expected two or three letter language code (ISO 639-1/2/3)
+```
+
+## Strings in a Lua Filter
+
+A template writes text only in the slots of its layout.
+It cannot follow the author into the message.
+
+A postscript is a good example.
+The author writes it where they want, in a div with the `ps` class:
+
+```markdown
+::: {.ps}
+I kept a waffle for you.
+:::
+```
+
+The label goes in front of it: "P.S." in English, "P.-S." in French.
+Only a Lua filter can do this, as it works on the content of the document before any template.
+Typst does not know what to do with a `ps` div either, so the filter turns it into plain content, and the same filter would work for HTML.
+
+A Lua filter reads the strings from `quarto.doc.language`:
+
+```{.lua include="assets/_extensions/postcard/postcard.lua" filename="postcard.lua" start-line=17 end-line=36}
+```
+
+## One Source, Two Languages
+
+The extension now speaks English and French, but the message is still mine to write.
+I do not want one document per language, so both messages go in the same document:
+
+```{.markdown include="assets/_postcard.qmd" filename="_postcard.qmd" #lst-postcard-source lst-cap="One document for both postcards."}
+```
+
+Two things make @lst-postcard-source work: the `lang` attribute on the divs (@sec-lang-attribute), and the language codes under `language` (@sec-language-codes).
+
+### The `lang` Attribute {#sec-lang-attribute}
+
+Pandoc reads a `lang` attribute on a div or a span:
+
+```markdown
+::: {lang="fr"}
+Une phrase en français.
+:::
+
+A [mot]{lang="fr"} in French.
+```
+
+In HTML, it becomes `<div lang="fr">` and `<span lang="fr">`, so a screen reader reads the text with the right voice.
+In Typst, Quarto 1.12 writes `#set text(lang: "fr")` in a block for the div, and `#text(lang: "fr")[mot]` for the span, so the hyphenation and the quotes follow the language.
+
+Pandoc keeps every div, whatever its language.
+The postcard filter drops the divs that do not match the `lang` of the document:
+
+```{.lua include="assets/_extensions/postcard/postcard.lua" filename="postcard.lua" start-line=1 end-line=15}
+```
+
+A div with `lang="fr"` stays for `lang: fr` and for `lang: fr-CA`, and a div without `lang` always stays.
+
+### Language Codes Under `language` {#sec-language-codes}
+
+A document can override any string of the extension with the `language` option.
+Under a language code, the text applies only to that language.
+In @lst-postcard-source, the `language` option sets a greeting for each language:
+
+```{.yaml include="assets/_postcard.qmd" filename="_postcard.qmd" start-line=8 end-line=12}
+```
+
+The English postcard says "Hello" and the French postcard says "Coucou", instead of the greetings from the extension.
+
+Put the keys under a language code, even for a single language.
+Without the code, the text from the document wins when there is no `lang`, but `_language-fr.yml` wins with `lang: fr` until quarto-dev/quarto-cli#15350 is merged.
+
+### Rendering
+
+The `--metadata` option of `quarto render` sets the language from the command line, so @lst-postcard-source gives both postcards:
+
+::: {layout-ncol="2"}
+
+::: {.postcard-render}
+
+![English postcard](assets/postcard-en.png){fig-alt="Postcard in English, on cream paper: the handwritten heading \"Hello from Lille\" and the message about the waffles, the welsh and the beers with a \"P.S.\" line, a perforated stamp saying \"Postage paid\" with a round LILLE postmark, and the address label \"TO\"." fig-align="center" .hero-art}
+
+```bash
+quarto render _postcard.qmd \
+  --output postcard-en.pdf
+```
+
+:::
+
+::: {.postcard-render}
+
+![French postcard](assets/postcard-fr.png){fig-alt="Postcard in French, on cream paper: the handwritten heading \"Coucou de Lille\" and the message about the gaufres, the welsh and the bières with a \"P.-S.\" line, a perforated stamp saying \"Port payé\" with a round LILLE postmark, and the address label \"À\"." fig-align="center" .hero-art}
+
+```bash
+quarto render _postcard.qmd \
+  --metadata lang:fr \
+  --output postcard-fr.pdf
+```
+
+:::
+
+:::
+
+::: {.highlight}
+
+**One source, one option:** the extension ships the translations, the document holds both messages, and `--metadata lang:fr` picks the language.
+
+:::
+
+## My Extensions
+
+[quarto-invoice](https://m.canouil.dev/quarto-invoice/) was the first extension where I used this.
+Every label of the invoice, the payment terms, the month names and the date come from `_language.yml` and `_language-fr.yml`.
+The payment terms use five values: `{sender}`, `{date}`, `{days}`, `{fee}` and `{penalty}`.
+The date is a pattern of its own, `the {day}{ordinal} of {month}, {year}` in English and `{day}{ordinal} {month} {year}` in French, with the ordinals in the language file too, so the French invoice writes "1er décembre 2026".
+The Typst template also uses `lang` to format the amounts.
+
+[quarto-atelier](https://m.canouil.dev/quarto-atelier/) and [quarto-mcanouil](https://m.canouil.dev/quarto-mcanouil/) came next, in English, French, German and Spanish.
+Both share a set of labels, the `kit-*` keys, for things such as authors, chapters and exercises.
+The `language` option of a format takes one file, so the shared labels live in their own folder, and a small Lua loader reads them for the language of the document.
+
+All three extensions need Quarto 1.12.1 for this, and that is why they require a pre-release for now.
+
+If you add translations to your own extension, I would like to hear about it in the [Quarto discussions](https://github.com/quarto-dev/quarto-cli/discussions).
