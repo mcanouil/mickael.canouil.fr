@@ -15,7 +15,8 @@ function renderCategories(item) {
   const chips = item.categories
     .map((c) => `<span class="blog-category" onclick="window.quartoListingCategory('${utils.b64encode(c)}'); return false;">${c}</span>`)
     .join("");
-  return `<div class="blog-categories">${chips}</div>`;
+  const searchText = `<span class="listing-categories" hidden>${item.categories.join(" ")}</span>`;
+  return `<div class="blog-categories">${chips}${searchText}</div>`;
 }
 %>
 
@@ -28,10 +29,10 @@ function renderCategories(item) {
     <div class="blog-hero-meta">
       <div class="blog-hero-eyebrow">
         <span class="blog-hero-badge">Latest</span>
-        <time class="blog-date" datetime="<%= item.date %>"><%= item.date %></time>
+        <time class="blog-date listing-date" datetime="<%= item.date %>"><%= item.date %></time>
       </div>
       <a class="blog-title-link" href="<%- item.path %>">
-        <h2 class="blog-hero-title no-anchor">
+        <h2 class="blog-hero-title listing-title no-anchor">
 ```
 
 <%= item.title %>
@@ -40,7 +41,7 @@ function renderCategories(item) {
         </h2>
       </a>
 <% if (item.description) { %>
-      <div class="blog-hero-lead">
+      <div class="blog-hero-lead listing-description">
 ```
 
 <%= item.description %>
@@ -55,9 +56,9 @@ function renderCategories(item) {
   <article class="blog-row blog-row--compact" <%= metadataAttrs(item) %>>
     <%= renderThumb(item, "blog-thumb") %>
     <div class="blog-meta">
-      <time class="blog-date" datetime="<%= item.date %>"><%= item.date %></time>
+      <time class="blog-date listing-date" datetime="<%= item.date %>"><%= item.date %></time>
       <a class="blog-title-link" href="<%- item.path %>">
-        <h3 class="blog-title no-anchor">
+        <h3 class="blog-title listing-title no-anchor">
 ```
 
 <%= item.title %>
@@ -66,7 +67,7 @@ function renderCategories(item) {
         </h3>
       </a>
 <% if (item.description) { %>
-      <div class="blog-lead">
+      <div class="blog-lead listing-description">
 ```
 
 <%= item.description %>
