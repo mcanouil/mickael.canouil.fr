@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.12.3">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Quarto 1.12 lets a format extension ship its own text in several languages. This post builds a small postcard format in English and French, renders both postcards from one document, then shows how I use the same files in my own extensions.">
+
+<title>Quarto Extensions: One Format, Several Languages – Mickaël CANOUIL</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+@media print {
+  html {
+    color-scheme: light only;
+  }
+  html, body, pre, code {
+    background-color: transparent;
+  }
+  body, a, a:visited, blockquote {
+    color: black;
+  }
+  pre, code {
+    padding: 0;
+  }
+  p, h2, h3 {
+    orphans: 3;
+    widows: 3;
+  }
+  h2, h3, h4 {
+    page-break-after: avoid;
+  }
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../favicon.ico" rel="icon">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-47ddeb68be0f8543b8416a52a9eb1e92.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a4b76dafea460450bc57331ae470150.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-47ddeb68be0f8543b8416a52a9eb1e92.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-80be58425a4a8bf659a4144a61fb78b0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-7ee65a2919a1e6e8cdd869da8c3a0ba0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-80be58425a4a8bf659a4144a61fb78b0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/quarto-contrib/code-window-1.11.0/style.css" rel="stylesheet">
+<script>document.addEventListener("DOMContentLoaded",function(){
+  var DEFAULT_COLLAPSE=null;
+  function findMarkerSource(el){
+    return el.querySelector('pre[class*="cw-style-"],pre[class*="cw-collapse-"],pre[data-code-window-lines-label]')
+      ||el.querySelector('[class*="cw-style-"],[class*="cw-collapse-"],[data-code-window-lines-label]');
+  }
+  document.querySelectorAll(".code-with-filename").forEach(function(el){
+    var marker=findMarkerSource(el);
+    var styleApplied=/\bcode-window-(macos|windows|default)\b/.test(el.className);
+    if(!styleApplied){
+      var sm=marker&&marker.className.match(/cw-style-(\w+)/);
+      if(sm){el.classList.add("code-window-"+sm[1]);marker.classList.remove(sm[0]);}
+      else{el.classList.add("code-window-macos");}
+    }
+    var collapse=null;
+    if(marker){
+      var cm=marker.className.match(/cw-collapse-(open|closed|none)/);
+      if(cm){collapse=cm[1]==='none'?false:cm[1];marker.classList.remove(cm[0]);}
+    }
+    if(collapse===null&&DEFAULT_COLLAPSE){collapse=DEFAULT_COLLAPSE;}
+    if(marker&&marker.hasAttribute("data-code-window-lines-label")){
+      var spec=marker.getAttribute("data-code-window-lines-label");
+      marker.removeAttribute("data-code-window-lines-label");
+      var titleBar=el.querySelector(".code-with-filename-file");
+      if(titleBar&&!titleBar.querySelector(".code-with-filename-lines")){
+        var chip=document.createElement("span");
+        chip.className="code-with-filename-lines";
+        chip.textContent="L"+spec.replace(/,/g,",\u200B");
+        titleBar.appendChild(chip);
+      }
+    }
+    if(collapse&&!el.classList.contains("code-window-collapsible")){
+      var titleBar=el.querySelector(".code-with-filename-file");
+      if(titleBar){
+        var details=document.createElement("details");
+        details.className=el.className+" code-window-collapsible";
+        if(collapse==="open"){details.open=true;}
+        var summaryEl=document.createElement("summary");
+        summaryEl.className="code-with-filename-file";
+        while(titleBar.firstChild){summaryEl.appendChild(titleBar.firstChild);}
+        titleBar.parentNode.removeChild(titleBar);
+        details.appendChild(summaryEl);
+        while(el.firstChild){details.appendChild(el.firstChild);}
+        el.parentNode.replaceChild(details,el);
+      }
+    }
+  });
+});</script>
+<script src="../../site_libs/quarto-contrib/iconify-3.0.0/iconify-icon.min.js"></script>
+<link href="../../site_libs/quarto-contrib/quarto-gitlink-1.16.0/gitlink.css" rel="stylesheet">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mickael.canouil.fr/posts/2026-12-10-quarto-extension-translations/">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="../../assets/images/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+
+
+<meta property="og:title" content="Quarto Extensions: One Format, Several Languages - mickael.canouil.fr">
+<meta property="og:description" content="Quarto 1.12 lets a format extension ship its own text in several languages. This post builds a small postcard format in English and French, renders both postcards from one document, then shows how I use the same files in my own extensions.">
+<meta property="og:image" content="https://mickael.canouil.fr/posts/2026-12-10-quarto-extension-translations/featured.png">
+<meta property="og:site_name" content="Mickaël CANOUIL">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:alt" content="Social card for the post.
+On the left, the title &quot;One Format, Several Languages&quot; with the line &quot;Translations inside a Quarto extension, with lang: fr.&quot;
+On the right, two postcards from the demo format.
+The English one says &quot;Hello from Lille&quot;, &quot;Postage paid&quot; and &quot;To&quot;.
+The French one says &quot;Coucou de Lille&quot;, &quot;Port payé&quot; and &quot;À&quot;.
+">
+<meta name="twitter:title" content="Quarto Extensions: One Format, Several Languages – Mickaël CANOUIL">
+<meta name="twitter:description" content="Quarto 1.12 lets a format extension ship its own text in several languages. This post builds a small postcard format in English and French, renders both postcards from one document, then shows how I use the same files in my own extensions.">
+<meta name="twitter:image" content="https://mickael.canouil.fr/posts/2026-12-10-quarto-extension-translations/featured.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Social card for the post.
+On the left, the title &quot;One Format, Several Languages&quot; with the line &quot;Translations inside a Quarto extension, with lang: fr.&quot;
+On the right, two postcards from the demo format.
+The English one says &quot;Hello from Lille&quot;, &quot;Postage paid&quot; and &quot;To&quot;.
+The French one says &quot;Coucou de Lille&quot;, &quot;Port payé&quot; and &quot;À&quot;.
+">
+<link rel="canonical" href="https://mickael.canouil.fr/posts/2026-12-10-quarto-extension-translations/">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../site_libs/quarto-contrib/quarto-project/mickaelcanouilfr/assets/images/logo-accent.svg" alt="" class="navbar-logo light-content">
+    <img src="../../site_libs/quarto-contrib/quarto-project/mickaelcanouilfr/assets/images/logo-accent.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Mickaël CANOUIL</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../talks/index.html"> 
+<span class="menu-text">Talks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications/index.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://bsky.app/profile/mickael.canouil.fr" rel="noopener noreferrer" target="_blank"> 
+<span class="menu-text"><iconify-icon role="img" inline="" icon="fa7-brands:bluesky" aria-label="BlueSky" title="BlueSky"></iconify-icon></span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://www.linkedin.com/in/mickaelcanouil" rel="noopener noreferrer" target="_blank"> 
+<span class="menu-text"><iconify-icon role="img" inline="" icon="fa7-brands:linkedin" aria-label="LinkedIn" title="LinkedIn"></iconify-icon></span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://fosstodon.org/@MickaelCanouil" rel="noopener noreferrer me" target="_blank"> 
+<span class="menu-text"><iconify-icon role="img" inline="" icon="fa7-brands:mastodon" aria-label="Mastodon" title="Mastodon"></iconify-icon></span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/mcanouil" rel="noopener noreferrer" target="_blank"> 
+<span class="menu-text"><iconify-icon role="img" inline="" icon="octicon:mark-github-16" aria-label="GitHub" title="GitHub"></iconify-icon></span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/sponsors/mcanouil?o=esb" rel="noopener noreferrer" target="_blank"> 
+<span class="menu-text"><iconify-icon role="img" inline="" icon="octicon:heart-fill-16" aria-label="GitHub Sponsor" title="GitHub Sponsor"></iconify-icon></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Quarto Extensions: One Format, Several Languages</h1>
+                  <div>
+        <div class="description">
+          <p>Quarto 1.12 lets a format extension ship its own text in several languages. This post builds a small postcard format in English and French, renders both postcards from one document, then shows how I use the same files in my own extensions.</p>
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">quarto</div>
+                <div class="quarto-category">extensions</div>
+                <div class="quarto-category">typst</div>
+                <div class="quarto-category">lua</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p><!--
+  @license MIT
+  @copyright 2026 Mickaël Canouil
+  @author Mickaël Canouil
+  -->
+  <a href="https://mickael.canouil.fr">Mickaël CANOUIL</a><span class="quarto-title-author-degree">, Ph.D.</span> </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">Thursday, the 10th of December, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#history" id="toc-history" class="nav-link active" data-scroll-target="#history"><span class="header-section-number">1</span> History</a></li>
+  <li><a href="#the-postcard-format" id="toc-the-postcard-format" class="nav-link" data-scroll-target="#the-postcard-format"><span class="header-section-number">2</span> The Postcard Format</a></li>
+  <li><a href="#the-language-files" id="toc-the-language-files" class="nav-link" data-scroll-target="#the-language-files"><span class="header-section-number">3</span> The Language Files</a></li>
+  <li><a href="#strings-in-the-typst-template" id="toc-strings-in-the-typst-template" class="nav-link" data-scroll-target="#strings-in-the-typst-template"><span class="header-section-number">4</span> Strings in the Typst Template</a></li>
+  <li><a href="#strings-in-a-lua-filter" id="toc-strings-in-a-lua-filter" class="nav-link" data-scroll-target="#strings-in-a-lua-filter"><span class="header-section-number">5</span> Strings in a Lua Filter</a></li>
+  <li><a href="#one-source-two-languages" id="toc-one-source-two-languages" class="nav-link" data-scroll-target="#one-source-two-languages"><span class="header-section-number">6</span> One Source, Two Languages</a>
+  <ul class="collapse">
+  <li><a href="#sec-lang-attribute" id="toc-sec-lang-attribute" class="nav-link" data-scroll-target="#sec-lang-attribute"><span class="header-section-number">6.1</span> The <code>lang</code> Attribute</a></li>
+  <li><a href="#sec-language-codes" id="toc-sec-language-codes" class="nav-link" data-scroll-target="#sec-language-codes"><span class="header-section-number">6.2</span> Language Codes Under <code>language</code></a></li>
+  <li><a href="#rendering" id="toc-rendering" class="nav-link" data-scroll-target="#rendering"><span class="header-section-number">6.3</span> Rendering</a></li>
+  </ul></li>
+  <li><a href="#my-extensions" id="toc-my-extensions" class="nav-link" data-scroll-target="#my-extensions"><span class="header-section-number">7</span> My Extensions</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mcanouil/mickael.canouil.fr/edit/main/posts/2026-12-10-quarto-extension-translations/index.qmd" target="_blank" rel="noopener noreferrer" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mcanouil/mickael.canouil.fr/issues/new" target="_blank" rel="noopener noreferrer" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+
+<p>What if your format could speak several languages? With Quarto 1.12, a format extension can carry its text in English, French or any other language, and the document picks the right one with <code>lang</code>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="featured.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="featured.png" class="img-featured img-fluid quarto-figure quarto-figure-center figure-img" alt="Social card for the post. On the left, the title &quot;One Format, Several
+Languages&quot; with the line &quot;Translations inside a Quarto extension, with
+lang: fr.&quot; On the right, two postcards from the demo format. The English
+one says &quot;Hello from Lille&quot;, &quot;Postage paid&quot; and &quot;To&quot;. The French one
+says &quot;Coucou de Lille&quot;, &quot;Port payé&quot; and &quot;À&quot;.
+" width="600"></a></p>
+</figure>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Quarto Version
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Everything in this post needs Quarto 1.12.1 or later. At the time of writing, Quarto 1.12 is a pre-release, available from the <a href="https://github.com/quarto-dev/quarto-cli/releases">Quarto releases page</a>.</p>
+</div>
+</div>
+<section id="history" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="history"><span class="header-section-number">1</span> History</h2>
+<p>Quarto has had a <code>language</code> option for a long time. It sets the text Quarto writes for you, such as “Table of contents” or “Figure”, and it already comes in many languages. An extension can add its own keys there, but until recently these keys reached a Lua filter and not a template.</p>
+<p>Three changes made the rest possible:</p>
+<ul>
+<li>Quarto 1.10 added the <code>$quarto.language.&lt;key&gt;$</code> variable to Pandoc templates (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/14530" title="GitHub">quarto-dev/quarto-cli#14530</a><span class="gitlink-badge badge" style="background-color: #c3c3c3; color: #000000;" title="GitHub" aria-label="GitHub platform">GitHub</span></span>, by Christophe Dervieux).</li>
+<li>Quarto 1.11 fixed custom keys, which Quarto accepted and then dropped, so they now reach the templates too (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/14773" title="GitHub">quarto-dev/quarto-cli#14773</a><span class="gitlink-badge badge" style="background-color: #c3c3c3; color: #000000;" title="GitHub" aria-label="GitHub platform">GitHub</span></span>).</li>
+<li>Quarto 1.12.1 reads the language file of a format extension from the extension folder, and loads <code>_language-fr.yml</code> next to <code>_language.yml</code> when the document sets <code>lang: fr</code> (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/15274" title="GitHub">quarto-dev/quarto-cli#15274</a><span class="gitlink-badge badge" style="background-color: #c3c3c3; color: #000000;" title="GitHub" aria-label="GitHub platform">GitHub</span></span>).</li>
+</ul>
+<p>I wrote the last two because I wanted them for my own extensions. Before <span><a href="https://github.com/quarto-dev/quarto-cli/issues/15274" title="GitHub">quarto-dev/quarto-cli#15274</a><span class="gitlink-badge badge" style="background-color: #c3c3c3; color: #000000;" title="GitHub" aria-label="GitHub platform">GitHub</span></span>, an extension that set <code>language: _language.yml</code> stopped the render with a “does not exist” error, because Quarto looked for the file in the wrong folder.</p>
+</section>
+<section id="the-postcard-format" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="the-postcard-format"><span class="header-section-number">2</span> The Postcard Format</h2>
+<p>Let’s build a small Typst format: a postcard. The author writes the message, and the format writes the rest: a greeting, a stamp, the address label, and the label of a postscript.</p>
+<p>The extension has five files:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>txt</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="txt"><pre class="sourceCode txt cw-auto code-with-copy"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>_extensions/postcard/</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>├── _extension.yml</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>├── _language.yml</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>├── _language-fr.yml</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>├── postcard.lua</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>└── typst-show.typ</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>_extension.yml</code> file points to the language file, next to the Lua filter and the Typst partial:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>_extension.yml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="_extension.yml"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span><span class="kw">:</span><span class="at"> Postcard</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">author</span><span class="kw">:</span><span class="at"> Mickaël Canouil</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">version</span><span class="kw">:</span><span class="at"> 1.0.0</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">quarto-required</span><span class="kw">:</span><span class="at"> </span><span class="st">"&gt;=1.12.1"</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">contributes</span><span class="kw">:</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">formats</span><span class="kw">:</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">typst</span><span class="kw">:</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">language</span><span class="kw">:</span><span class="at"> _language.yml</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">filters</span><span class="kw">:</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">- </span><span class="at">postcard.lua</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">template-partials</span><span class="kw">:</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">- </span><span class="at">typst-show.typ</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="the-language-files" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="the-language-files"><span class="header-section-number">3</span> The Language Files</h2>
+<p><code>_language.yml</code> holds the default text, in English:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>_language.yml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="_language.yml"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">postcard-greeting</span><span class="kw">:</span><span class="at"> </span><span class="st">"Greetings from {place}"</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">postcard-stamp</span><span class="kw">:</span><span class="at"> </span><span class="st">"Postage paid"</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">postcard-to</span><span class="kw">:</span><span class="at"> </span><span class="st">"To"</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">postcard-ps</span><span class="kw">:</span><span class="at"> </span><span class="st">"P.S."</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>_language-fr.yml</code> holds the same keys in French:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>_language-fr.yml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="_language-fr.yml"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">postcard-greeting</span><span class="kw">:</span><span class="at"> </span><span class="st">"Bons baisers de {place}"</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">postcard-stamp</span><span class="kw">:</span><span class="at"> </span><span class="st">"Port payé"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">postcard-to</span><span class="kw">:</span><span class="at"> </span><span class="st">"À"</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">postcard-ps</span><span class="kw">:</span><span class="at"> </span><span class="st">"P.-S."</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The file name is the name of the language file, a hyphen, and the language code. Quarto reads <code>_language.yml</code> first, then the file for the language of the document on top of it.</p>
+<p>A few things to know about how Quarto picks the language file:</p>
+<ul>
+<li><code>lang: fr-CA</code> uses <code>_language-fr.yml</code>, as there is no <code>_language-fr-CA.yml</code>.</li>
+<li><code>lang: de</code> has no German file here, so the labels of the extension stay in English, while the text from Quarto itself is in German.</li>
+<li>A key missing from <code>_language-fr.yml</code> falls back to the English text.</li>
+</ul>
+<p>Prefix your keys with the name of your extension, as <code>postcard-</code> here, so they do not clash with the keys of Quarto or of another extension.</p>
+</section>
+<section id="strings-in-the-typst-template" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="strings-in-the-typst-template"><span class="header-section-number">4</span> Strings in the Typst Template</h2>
+<p>The greeting, the stamp and the address label are fixed parts of the card, so the template writes them. A Typst partial reads the strings with <code>$quarto.language.&lt;key&gt;$</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>typst-show.typ</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="typst-show.typ"><pre class="sourceCode typst code-with-copy"><code class="sourceCode typst"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">#let</span> <span class="va">ink</span> <span class="op">=</span> rgb<span class="op">(</span><span class="st">"#3b2f2f"</span><span class="op">)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">#let</span> <span class="va">red</span> <span class="op">=</span> rgb<span class="op">(</span><span class="st">"#8c2f39"</span><span class="op">)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">#let</span> <span class="va">grey</span> <span class="op">=</span> rgb<span class="op">(</span><span class="st">"#8c7b6b"</span><span class="op">)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">#set</span> <span class="va">page</span><span class="op">(</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  width<span class="op">:</span> <span class="fl">148mm</span><span class="op">,</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  height<span class="op">:</span> <span class="fl">105mm</span><span class="op">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  margin<span class="op">:</span> <span class="fl">8mm</span><span class="op">,</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  numbering<span class="op">:</span> <span class="bu">none</span><span class="op">,</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  fill<span class="op">:</span> rgb<span class="op">(</span><span class="st">"#f7f1e3"</span><span class="op">),</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="ss">$if(lang)$</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="kw">#set</span> <span class="va">text</span><span class="op">(</span>lang<span class="op">:</span> <span class="st">"$lang$"</span><span class="op">)</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="ss">$endif$</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">#set</span> <span class="va">text</span><span class="op">(</span>font<span class="op">:</span> <span class="st">"Source Serif 4"</span><span class="op">,</span> size<span class="op">:</span> <span class="fl">10pt</span><span class="op">,</span> fill<span class="op">:</span> ink<span class="op">)</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">#let</span> <span class="va">greeting</span> <span class="op">=</span> text<span class="op">(</span>size<span class="op">:</span> <span class="fl">17pt</span><span class="op">,</span> style<span class="op">:</span> <span class="st">"italic"</span><span class="op">,</span> fill<span class="op">:</span> red<span class="op">)[</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="kw">#</span><span class="ss">`$quarto.language.postcard-greeting$`</span>.text.split("{place}").join([<span class="ss">$place$</span>])</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="kw">#let</span> <span class="va">stamp</span> <span class="op">=</span> box<span class="op">(</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  stroke<span class="op">:</span> <span class="op">(</span>paint: red<span class="op">,</span> thickness: <span class="fl">1.2pt</span><span class="op">,</span> dash: <span class="st">"densely-dotted"</span><span class="op">),</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  inset<span class="op">:</span> <span class="fl">5pt</span><span class="op">,</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  width<span class="op">:</span> <span class="fl">22mm</span><span class="op">,</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  height<span class="op">:</span> <span class="fl">26mm</span><span class="op">,</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  fill<span class="op">:</span> white<span class="op">,</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  align<span class="op">(</span>center <span class="op">+</span> horizon<span class="op">,</span> text<span class="op">(</span>size<span class="op">:</span> <span class="fl">7pt</span><span class="op">,</span> style<span class="op">:</span> <span class="st">"italic"</span><span class="op">)[</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span><span class="ss">`$quarto.language.postcard-stamp$`</span>.text</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  <span class="op">]),</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="kw">#let</span> <span class="va">postmark</span> <span class="op">=</span> circle<span class="op">(</span>radius<span class="op">:</span> <span class="fl">9mm</span><span class="op">,</span> stroke<span class="op">:</span> <span class="fl">1pt</span> <span class="op">+</span> red<span class="op">)[</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="kw">#set</span> <span class="va">align</span><span class="op">(</span>center <span class="op">+</span> horizon<span class="op">)</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>  <span class="kw">#</span>text<span class="op">(</span>size<span class="op">:</span> <span class="fl">6pt</span><span class="op">,</span> fill<span class="op">:</span> red<span class="op">,</span> tracking<span class="op">:</span> <span class="fl">1pt</span><span class="op">)[</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span>upper<span class="op">[</span><span class="ss">$place$</span><span class="op">]</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>  <span class="op">]</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="kw">#let</span> <span class="va">address-line</span><span class="op">(</span>body<span class="op">)</span> <span class="op">=</span> block<span class="op">(</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>  width<span class="op">:</span> <span class="fl">100%</span><span class="op">,</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  stroke<span class="op">:</span> <span class="op">(</span>bottom: <span class="fl">0.4pt</span> <span class="op">+</span> grey<span class="op">),</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  inset<span class="op">:</span> <span class="op">(</span>bottom: <span class="fl">3pt</span><span class="op">),</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  above<span class="op">:</span> <span class="fl">7pt</span><span class="op">,</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>  body<span class="op">,</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a><span class="kw">#show</span><span class="op">:</span> doc =&gt; grid(</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>  columns: (1fr, 1fr),</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>  column-gutter: 7mm,</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>  text(font: "Dancing Script", size: 13pt)[</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span>block<span class="op">(</span>below<span class="op">:</span> <span class="fl">8pt</span><span class="op">,</span> greeting<span class="op">)</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span>doc</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>  ],</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>  grid.cell(stroke: (left: 0.6pt + grey), inset: (left: 6mm))[</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span>align<span class="op">(</span>right<span class="op">,</span> stamp<span class="op">)</span></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span>place<span class="op">(</span>top <span class="op">+</span> right<span class="op">,</span> dx<span class="op">:</span> <span class="op">-</span><span class="fl">21mm</span><span class="op">,</span> dy<span class="op">:</span> <span class="fl">18mm</span><span class="op">,</span> postmark<span class="op">)</span></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span>v<span class="op">(</span><span class="fl">1fr</span><span class="op">)</span></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span>text<span class="op">(</span>size<span class="op">:</span> <span class="fl">8pt</span><span class="op">,</span> tracking<span class="op">:</span> <span class="fl">1pt</span><span class="op">,</span> fill<span class="op">:</span> grey<span class="op">)[</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>      <span class="kw">#</span>upper<span class="op">(</span><span class="ss">`$quarto.language.postcard-to$`</span>.text<span class="op">)</span></span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>    <span class="op">]</span></span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a><span class="ss">$for(address)$</span></span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span>address-line<span class="op">[</span><span class="ss">$address$</span><span class="op">]</span></span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a><span class="ss">$endfor$</span></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>    <span class="kw">#</span>v<span class="op">(</span><span class="fl">1fr</span><span class="op">)</span></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>  ],</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>First, the string goes inside a raw block, <code>`...`.text</code>. A translation can contain a quote or a <code>#</code>, and Typst would read it as code. The raw block keeps the text as text. The one character it cannot hold is a backtick, which ends the raw block early.</p>
+<p>Then, the greeting includes the city, which comes from the <code>place</code> field of the document and not from the language file. The language file holds a <code>{place}</code> marker, and Typst splits the string at the marker and joins the parts with the value of <code>place</code>. The value stays Typst content, so Quarto escapes it as it does for any other metadata. Each translation can put the marker where its grammar needs it.</p>
+<p>Finally, a custom <code>typst-show.typ</code> replaces the one from Quarto, which passes <code>lang</code> to the template. Pass it again with <code>set text(lang: "$lang$")</code> so that Typst hyphenates and quotes in the right language. Keep the <code>$if(lang)$</code> guard, as a document without <code>lang</code> would give <code>lang: ""</code>, and Typst stops with:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>txt</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="txt"><pre class="sourceCode txt cw-auto code-with-copy"><code class="sourceCode default"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>error: expected two or three letter language code (ISO 639-1/2/3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="strings-in-a-lua-filter" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="strings-in-a-lua-filter"><span class="header-section-number">5</span> Strings in a Lua Filter</h2>
+<p>A template writes text only in the slots of its layout. It cannot follow the author into the message.</p>
+<p>A postscript is a good example. The author writes it where they want, in a div with the <code>ps</code> class:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>markdown</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="markdown"><pre class="sourceCode markdown cw-auto code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>::: {.ps}</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>I kept a waffle for you.</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The label goes in front of it: “P.S.” in English, “P.-S.” in French. Only a Lua filter can do this, as it works on the content of the document before any template. Typst does not know what to do with a <code>ps</code> div either, so the filter turns it into plain content, and the same filter would work for HTML.</p>
+<p>A Lua filter reads the strings from <code>quarto.doc.language</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>postcard.lua</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="postcard.lua" data-startfrom="17"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua" style="counter-reset: source-line 16;"><span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="co">--- Put the translated label in front of a postscript.</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="kw">function</span> postscript<span class="op">(</span><span class="va">div</span><span class="op">)</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">not</span> <span class="va">div</span><span class="op">.</span><span class="va">classes</span><span class="op">:</span>includes<span class="op">(</span><span class="st">'ps'</span><span class="op">)</span> <span class="cf">then</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">nil</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">label</span> <span class="op">=</span> <span class="va">quarto</span><span class="op">.</span><span class="va">doc</span><span class="op">.</span><span class="va">language</span><span class="op">[</span><span class="st">'postcard-ps'</span><span class="op">]</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">first</span> <span class="op">=</span> <span class="va">div</span><span class="op">.</span><span class="va">content</span><span class="op">[</span><span class="dv">1</span><span class="op">]</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="va">first</span> <span class="kw">and</span> <span class="op">(</span><span class="va">first</span><span class="op">.</span><span class="va">t</span> <span class="op">==</span> <span class="st">'Para'</span> <span class="kw">or</span> <span class="va">first</span><span class="op">.</span><span class="va">t</span> <span class="op">==</span> <span class="st">'Plain'</span><span class="op">)</span> <span class="cf">then</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="va">first</span><span class="op">.</span><span class="va">content</span> <span class="op">=</span> <span class="va">pandoc</span><span class="op">.</span>Inlines<span class="op">({</span> <span class="va">pandoc</span><span class="op">.</span>Strong<span class="op">(</span><span class="va">label</span><span class="op">),</span> <span class="va">pandoc</span><span class="op">.</span>Space<span class="op">()</span> <span class="op">})</span> <span class="op">..</span> <span class="va">first</span><span class="op">.</span><span class="va">content</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="va">div</span><span class="op">.</span><span class="va">content</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The filter expects the postscript to start with a paragraph, which is how most people write one.</p>
+</section>
+<section id="one-source-two-languages" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="one-source-two-languages"><span class="header-section-number">6</span> One Source, Two Languages</h2>
+<p>The extension now speaks English and French, but the message is still mine to write. I do not want one document per language, so both messages go in the same document:</p>
+<div id="lst-postcard-source" class="markdown listing quarto-float quarto-figure quarto-figure-left anchored" data-include="assets/_postcard.qmd" data-filename="_postcard.qmd">
+<figure class="quarto-float quarto-float-lst figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-postcard-source-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Listing&nbsp;1: One document for both postcards.
+</figcaption>
+<div aria-describedby="lst-postcard-source-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>_postcard.qmd</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="_postcard.qmd"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> postcard-typst</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="an">place:</span><span class="co"> Lille</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="an">address:</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">  - Ada Lovelace</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">  - 12 St James's Square</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">  - London</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="an">language:</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co">  en:</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="co">    postcard-greeting: "Hello from {place}"</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co">  fr:</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co">    postcard-greeting: "Coucou de {place}"</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>::: {lang="en"}</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>The weather is grey, but the waffles, the welsh and the beers are great.</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>See you soon!</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>::: {.ps}</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>I kept a waffle for you.</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>::: {lang="fr"}</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>Le temps est gris, mais les gaufres, le welsh et les bières sont excellents.</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>À bientôt !</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>::: {.ps}</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>Je t'ai gardé une gaufre.</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</figure>
+</div>
+<p>Two things make <a href="#lst-postcard-source" class="quarto-xref">Listing&nbsp;1</a> work: the <code>lang</code> attribute on the divs (<a href="#sec-lang-attribute" class="quarto-xref">Section&nbsp;6.1</a>), and the language codes under <code>language</code> (<a href="#sec-language-codes" class="quarto-xref">Section&nbsp;6.2</a>).</p>
+<section id="sec-lang-attribute" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="sec-lang-attribute"><span class="header-section-number">6.1</span> The <code>lang</code> Attribute</h3>
+<p>Pandoc reads a <code>lang</code> attribute on a div or a span:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>markdown</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="markdown"><pre class="sourceCode markdown cw-auto code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>::: {lang="fr"}</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>Une phrase en français.</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>A <span class="co">[</span><span class="ot">mot</span><span class="co">]</span>{lang="fr"} in French.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In HTML, it becomes <code>&lt;div lang="fr"&gt;</code> and <code>&lt;span lang="fr"&gt;</code>, so a screen reader reads the text with the right voice. In Typst, Quarto 1.12 writes <code>#set text(lang: "fr")</code> in a block for the div, and <code>#text(lang: "fr")[mot]</code> for the span, so the hyphenation and the quotes follow the language.</p>
+<p>Pandoc keeps every div, whatever its language. The postcard filter drops the divs that do not match the <code>lang</code> of the document:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>postcard.lua</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="postcard.lua" data-startfrom="1"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">--- Keep a div with a `lang` attribute only when it matches the document.</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="kw">function</span> keep_language<span class="op">(</span><span class="va">lang</span><span class="op">)</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="op">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">Div</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">div</span><span class="op">)</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>      <span class="kw">local</span> <span class="va">div_lang</span> <span class="op">=</span> <span class="va">div</span><span class="op">.</span><span class="va">attributes</span><span class="op">.</span><span class="va">lang</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> <span class="va">div_lang</span> <span class="op">==</span> <span class="kw">nil</span> <span class="cf">then</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">nil</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> <span class="va">lang</span> <span class="op">==</span> <span class="va">div_lang</span> <span class="kw">or</span> <span class="va">lang</span><span class="op">:</span><span class="fu">sub</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="op">#</span><span class="va">div_lang</span> <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="op">==</span> <span class="va">div_lang</span> <span class="op">..</span> <span class="st">'-'</span> <span class="cf">then</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">nil</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="op">{}</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span><span class="op">,</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A div with <code>lang="fr"</code> stays for <code>lang: fr</code> and for <code>lang: fr-CA</code>, and a div without <code>lang</code> always stays.</p>
+<p>The <code>Pandoc</code> function of the filter runs both steps: first it drops the other languages, then it labels the postscript that is left.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>postcard.lua</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="postcard.lua" data-startfrom="30"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua" style="counter-reset: source-line 29;"><span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> Pandoc<span class="op">(</span><span class="va">doc</span><span class="op">)</span></span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>  <span class="kw">local</span> <span class="va">lang</span> <span class="op">=</span> <span class="va">pandoc</span><span class="op">.</span><span class="va">utils</span><span class="op">.</span>stringify<span class="op">(</span><span class="va">doc</span><span class="op">.</span><span class="va">meta</span><span class="op">.</span><span class="va">lang</span> <span class="kw">or</span> <span class="st">'en'</span><span class="op">)</span></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="va">doc</span><span class="op">:</span>walk<span class="op">(</span>keep_language<span class="op">(</span><span class="va">lang</span><span class="op">)):</span>walk<span class="op">({</span> <span class="va">Div</span> <span class="op">=</span> <span class="va">postscript</span> <span class="op">})</span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="sec-language-codes" class="level3" data-number="6.2">
+<h3 data-number="6.2" class="anchored" data-anchor-id="sec-language-codes"><span class="header-section-number">6.2</span> Language Codes Under <code>language</code></h3>
+<p>A document can override any string of the extension with the <code>language</code> option. Under a language code, the text applies only to that language. In <a href="#lst-postcard-source" class="quarto-xref">Listing&nbsp;1</a>, the <code>language</code> option sets a greeting for each language:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>_postcard.qmd</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="_postcard.qmd" data-startfrom="8"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml" style="counter-reset: source-line 7;"><span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="fu">language</span><span class="kw">:</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">en</span><span class="kw">:</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">postcard-greeting</span><span class="kw">:</span><span class="at"> </span><span class="st">"Hello from {place}"</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">fr</span><span class="kw">:</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">postcard-greeting</span><span class="kw">:</span><span class="at"> </span><span class="st">"Coucou de {place}"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The English postcard says “Hello” and the French postcard says “Coucou”, instead of the greetings from the extension.</p>
+<p>Put the keys under a language code, even for a single language. Without the code, the text from the document wins when there is no <code>lang</code>, but <code>_language-fr.yml</code> wins with <code>lang: fr</code> until <span><a href="https://github.com/quarto-dev/quarto-cli/issues/15350" title="GitHub">quarto-dev/quarto-cli#15350</a><span class="gitlink-badge badge" style="background-color: #c3c3c3; color: #000000;" title="GitHub" aria-label="GitHub platform">GitHub</span></span> is merged.</p>
+</section>
+<section id="rendering" class="level3" data-number="6.3">
+<h3 data-number="6.3" class="anchored" data-anchor-id="rendering"><span class="header-section-number">6.3</span> Rendering</h3>
+<p>The <code>--metadata</code> option of <code>quarto render</code> sets the language from the command line, so <a href="#lst-postcard-source" class="quarto-xref">Listing&nbsp;1</a> gives both postcards:</p>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="postcard-render quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/postcard-en.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="English postcard"><img src="assets/postcard-en.png" class="hero-art img-fluid quarto-figure quarto-figure-center figure-img" alt="Postcard in English, on cream paper: the handwritten heading &quot;Hello from Lille&quot; and the message about the waffles, the welsh and the beers with a &quot;P.S.&quot; line, a perforated stamp saying &quot;Postage paid&quot; with a round LILLE postmark, and the address label &quot;TO&quot;."></a></p>
+</figure>
+</div>
+<figcaption>English postcard</figcaption>
+</figure>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="bash"><pre class="sourceCode bash cw-auto code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render _postcard.qmd <span class="dt">\</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--metadata</span> lang:en <span class="dt">\</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output</span> postcard-en.pdf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="postcard-render quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="assets/postcard-fr.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="French postcard"><img src="assets/postcard-fr.png" class="hero-art img-fluid quarto-figure quarto-figure-center figure-img" alt="Postcard in French, on cream paper: the handwritten heading &quot;Coucou de Lille&quot; and the message about the gaufres, the welsh and the bières with a &quot;P.-S.&quot; line, a perforated stamp saying &quot;Port payé&quot; with a round LILLE postmark, and the address label &quot;À&quot;."></a></p>
+</figure>
+</div>
+<figcaption>French postcard</figcaption>
+</figure>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-filename="bash"><pre class="sourceCode bash cw-auto code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render _postcard.qmd <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--metadata</span> lang:fr <span class="dt">\</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output</span> postcard-fr.pdf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+<div class="highlight">
+<p><strong>One source, one option:</strong> the extension ships the translations, the document holds both messages, and <code>--metadata lang:fr</code> picks the language.</p>
+</div>
+</section>
+</section>
+<section id="my-extensions" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="my-extensions"><span class="header-section-number">7</span> My Extensions</h2>
+<p><a href="https://m.canouil.dev/quarto-invoice/">quarto-invoice</a> was the first extension where I used this. Every label of the invoice, the payment terms, the month names and the date come from <code>_language.yml</code> and <code>_language-fr.yml</code>. The payment terms use five values: <code>{sender}</code>, <code>{date}</code>, <code>{days}</code>, <code>{fee}</code> and <code>{penalty}</code>. The date is a pattern of its own, <code>the {day}{ordinal} of {month}, {year}</code> in English and <code>{day}{ordinal} {month} {year}</code> in French, with the ordinals in the language file too, so the French invoice writes “1er décembre 2026”. The Typst template also uses <code>lang</code> to format the amounts.</p>
+<p><a href="https://m.canouil.dev/quarto-atelier/">quarto-atelier</a> and <a href="https://m.canouil.dev/quarto-mcanouil/">quarto-mcanouil</a> came next, in English, French, German and Spanish. Both share a set of labels, the <code>kit-*</code> keys, for things such as authors, chapters and exercises. The <code>language</code> option of a format takes one file, so the shared labels live in their own folder, and a small Lua loader reads them for the language of the document.</p>
+<p>All three extensions need Quarto 1.12.1 for this, and that is why they require a pre-release for now.</p>
+<p>If you add translations to your own extension, I would like to hear about it in the <a href="https://github.com/quarto-dev/quarto-cli/discussions">Quarto discussions</a>.</p>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en_gb">CC BY-NC-SA 4.0</a></div></div></section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@misc{canouil2026,
+  author = {CANOUIL, Mickaël},
+  title = {Quarto {Extensions:} {One} {Format,} {Several} {Languages}},
+  date = {2026-12-10},
+  url = {https://mickael.canouil.fr/posts/2026-12-10-quarto-extension-translations/},
+  langid = {en-GB}
+}
+</code></pre><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><div class="quarto-appendix-secondary-label">For attribution, please cite this work as:</div><div id="ref-canouil2026" class="csl-entry quarto-appendix-citeas" role="listitem">
+CANOUIL, M. (2026-12-10). Quarto Extensions: One Format, Several
+Languages. <em>Mickael.canouil.fr</em>. <a href="https://mickael.canouil.fr/posts/2026-12-10-quarto-extension-translations/">https://mickael.canouil.fr/posts/2026-12-10-quarto-extension-translations/</a>
+</div></div></section></div></main> <!-- /main -->
+<script id="mc-base64" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  window.mcDecodeB64 = function (b64) {
+    try {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    } catch {
+      return "";
+    }
+  };
+</script>
+<script id="mc-email" type="text/javascript">
+  /**
+   * Restore the `mailto:` links that `filters/email-obfuscation.lua` encoded,
+   * so the address never appears in the served HTML.
+   *
+   * Two encodings are handled. Links from the document body carry the payload
+   * in `data-mc-email`, written by the filter. Links of the `about` block carry
+   * it in the href itself, as `#mc-email-<base64>`: Quarto builds that block
+   * from document metadata before the Lua pipeline runs, so no filter can reach
+   * it and no attribute other than `href` survives.
+   *
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  (function () {
+    const HREF_MARKER = "#mc-email-";
+
+    const apply = (link, payload) => {
+      const address = window.mcDecodeB64 ? window.mcDecodeB64(payload) : "";
+      if (!address) return false;
+      link.setAttribute("href", "mailto:" + address);
+      link.classList.add("mc-email--ready");
+      return true;
+    };
+
+    // The attribute is the only copy of the address, so it is dropped only once
+    // it has been used. Discarding it on a failed decode would leave the link
+    // permanently dead rather than merely unrestored.
+    const restore = (link) => {
+      const payload = link.getAttribute("data-mc-email");
+      if (!payload) return;
+      if (apply(link, payload)) link.removeAttribute("data-mc-email");
+    };
+
+    // Quarto rewrites a same-page href to a site-relative one, so the marker is
+    // matched anywhere in the value rather than at the start.
+    const restoreFromHref = (link) => {
+      const href = link.getAttribute("href") || "";
+      const start = href.indexOf(HREF_MARKER);
+      if (start === -1) return;
+      apply(link, href.slice(start + HREF_MARKER.length));
+    };
+
+    const restoreAll = () => {
+      window.document.querySelectorAll("a.mc-email[data-mc-email]").forEach(restore);
+      window.document.querySelectorAll('a[href*="' + HREF_MARKER + '"]').forEach(restoreFromHref);
+    };
+
+    window.document.addEventListener("DOMContentLoaded", restoreAll);
+    if (window.document.readyState !== "loading") restoreAll();
+  })();
+</script>
+<script id="publications-bibtex-clipboard" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", () => {
+    const chips = document.querySelectorAll(".pub-chip[data-bibtex]");
+    if (chips.length === 0) return;
+
+    chips.forEach((btn) => {
+      btn.setAttribute("aria-live", "polite");
+      const original = btn.textContent;
+      let pending = false;
+      btn.addEventListener("click", async () => {
+        if (pending) return;
+        pending = true;
+        const text = window.mcDecodeB64(btn.getAttribute("data-bibtex") || "");
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.classList.add("pub-chip--copied");
+          btn.textContent = "Copied";
+        } catch {
+          btn.classList.add("pub-chip--copied");
+          btn.textContent = "Copy failed";
+        }
+        setTimeout(() => {
+          btn.classList.remove("pub-chip--copied");
+          btn.textContent = original;
+          pending = false;
+        }, 1500);
+      });
+    });
+  });
+</script>
+<script id="year-toc" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", () => {
+    const configs = [
+      { bodyClass: "publications-page", headerSelector: "h2.pub-year[id]", yearSelector: ".pub-year-num", idPrefix: "pub-year-" },
+      { bodyClass: "talks-page", headerSelector: "section.talks-section[id]", yearSelector: ".talks-year", idPrefix: "talks-" },
+    ];
+    const config = configs.find((c) => document.body.classList.contains(c.bodyClass));
+    if (!config) return;
+
+    const headers = Array.from(document.querySelectorAll(config.headerSelector));
+    if (headers.length === 0) return;
+
+    const sidebar = document.getElementById("quarto-margin-sidebar");
+    if (!sidebar) return;
+    sidebar.classList.remove("zindex-bottom");
+
+    const tocTitle = document.createElement("h2");
+    tocTitle.id = "toc-title";
+    tocTitle.textContent = "Years";
+
+    const list = document.createElement("ul");
+
+    const anchors = new Map();
+    headers.forEach((h) => {
+      const id = h.id;
+      const year = h.querySelector(config.yearSelector)?.textContent?.trim() || id.replace(config.idPrefix, "");
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = `#${id}`;
+      a.id = `toc-${id}`;
+      a.className = "nav-link";
+      a.setAttribute("data-scroll-target", `#${id}`);
+      a.textContent = year;
+      li.appendChild(a);
+      list.appendChild(li);
+      anchors.set(id, a);
+    });
+
+    const nav = document.createElement("nav");
+    nav.id = "TOC";
+    nav.setAttribute("role", "doc-toc");
+    nav.className = "toc-active";
+    nav.appendChild(tocTitle);
+    nav.appendChild(list);
+
+    const tocActions = sidebar.querySelector(".toc-actions");
+    if (tocActions) {
+      nav.appendChild(tocActions);
+    }
+    sidebar.insertBefore(nav, sidebar.firstChild);
+
+    let activeId = null;
+    const setActive = (targetId) => {
+      if (activeId === targetId) return;
+      anchors.get(activeId)?.classList.remove("active");
+      anchors.get(targetId)?.classList.add("active");
+      activeId = targetId;
+    };
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            setActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: "-20% 0px -70% 0px", threshold: 0 },
+      );
+      headers.forEach((h) => observer.observe(h));
+    }
+
+    if (headers.length > 0) {
+      setActive(headers[0].id);
+    }
+  });
+</script>
+<script id="mobile-toc" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", () => {
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/5961 is fixed.
+    // Quarto hides the side table of contents below the Bootstrap md
+    // breakpoint and shows nothing in its place. Below that width, add a
+    // pill that opens a copy of the list in a bottom sheet (a popover).
+    const toc = document.querySelector("nav#TOC");
+    const list = toc?.querySelector(":scope > ul");
+    if (!list || toc.closest("main") || !Object.hasOwn(HTMLElement.prototype, "popover")) return;
+    if (list.querySelectorAll("a").length < 2) return;
+
+    const label = toc.querySelector("#toc-title")?.textContent.trim() || "Contents";
+    const breakpoint = getComputedStyle(document.documentElement).getPropertyValue("--bs-breakpoint-md").trim() || "768px";
+    const narrow = window.matchMedia(`(width < ${breakpoint})`);
+
+    const build = () => {
+      const sheet = document.createElement("div");
+      sheet.id = "toc-sheet";
+      sheet.className = "toc-sheet";
+      sheet.popover = "auto";
+      sheet.setAttribute("role", "navigation");
+      sheet.setAttribute("aria-labelledby", "toc-sheet-label");
+      sheet.innerHTML =
+        '<div class="toc-sheet-header"><span class="toc-sheet-label" id="toc-sheet-label"></span>' +
+        '<button type="button" class="toc-sheet-close" popovertarget="toc-sheet" popovertargetaction="hide" aria-label="Close">' +
+        '<i class="bi bi-x-lg" aria-hidden="true"></i></button></div>';
+      sheet.querySelector(".toc-sheet-label").textContent = label;
+
+      // The copy drops every id, and the inert that the hidden column may carry.
+      const copy = list.cloneNode(true);
+      copy.removeAttribute("id");
+      copy.inert = false;
+      copy.querySelectorAll("[id], [inert]").forEach((el) => {
+        el.removeAttribute("id");
+        el.inert = false;
+      });
+      sheet.append(copy);
+      const copies = Array.from(copy.querySelectorAll("a"));
+      copy.addEventListener("click", (event) => {
+        if (event.target.closest("a")) sheet.hidePopover();
+      });
+
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "toc-sheet-pill";
+      pill.setAttribute("popovertarget", "toc-sheet");
+      pill.innerHTML = '<i class="bi bi-list-nested" aria-hidden="true"></i>';
+      pill.append(label);
+      // Before main, so the pill comes before the content and the footer in
+      // the Tab order. Its fixed position does not depend on where it sits.
+      const main = document.querySelector("#quarto-content > main");
+      if (main) main.before(pill, sheet);
+      else document.body.append(pill, sheet);
+
+      // quarto.js keeps the hidden original up to date while the page scrolls:
+      // "active" on the current link, and "show" on the nested lists it expands.
+      const sourceNodes = Array.from(list.querySelectorAll("*"));
+      const copyNodes = Array.from(copy.querySelectorAll("*"));
+      const mirror = () => {
+        sourceNodes.forEach((source, i) => {
+          copyNodes[i].className = source.className;
+        });
+        copies.forEach((link) => link.removeAttribute("aria-current"));
+        copies.findLast((link) => link.classList.contains("active"))?.setAttribute("aria-current", "location");
+      };
+      mirror();
+      const observer = new MutationObserver(mirror);
+      observer.observe(list, { subtree: true, attributes: true, attributeFilter: ["class"] });
+
+      // On a phone, content wider than the screen widens the layout viewport,
+      // and a fixed element follows its far edge off screen. Shift the pill, the
+      // sheet and back-to-top by the gap between the layout and the visual viewport.
+      const listeners = new AbortController();
+      const vv = window.visualViewport;
+      if (vv) {
+        const root = document.documentElement;
+        // A fixed, full-inset box measures the area fixed elements use: the
+        // widened layout viewport on a phone, the window less any classic
+        // scrollbar on a desktop.
+        const area = document.createElement("div");
+        area.setAttribute("aria-hidden", "true");
+        area.style.cssText = "display: block; position: fixed; inset: 0; visibility: hidden; pointer-events: none;";
+        document.body.append(area);
+        let frame = 0;
+        const place = () => {
+          if (!frame) frame = requestAnimationFrame(apply);
+        };
+        const apply = () => {
+          frame = 0;
+          const { width, height } = area.getBoundingClientRect();
+          const offsetX = width - (vv.offsetLeft + vv.width);
+          const offsetY = height - (vv.offsetTop + vv.height);
+          root.style.setProperty("--mobile-toc-offset-x", `${Math.max(0, offsetX)}px`);
+          root.style.setProperty("--mobile-toc-offset-y", `${Math.max(0, offsetY)}px`);
+          root.style.setProperty("--mobile-toc-offset-left", `${vv.offsetLeft}px`);
+        };
+        const { signal } = listeners;
+        signal.addEventListener("abort", () => {
+          cancelAnimationFrame(frame);
+          area.remove();
+          ["x", "y", "left"].forEach((side) => root.style.removeProperty(`--mobile-toc-offset-${side}`));
+        });
+        vv.addEventListener("resize", place, { signal });
+        vv.addEventListener("scroll", place, { signal });
+        // Late images can widen the layout viewport without a visualViewport event.
+        window.addEventListener("resize", place, { signal });
+        window.addEventListener("load", place, { signal });
+        apply();
+      }
+
+      return () => {
+        listeners.abort();
+        observer.disconnect();
+        if (sheet.matches(":popover-open")) sheet.hidePopover();
+        pill.remove();
+        sheet.remove();
+      };
+    };
+
+    let teardown = null;
+    const sync = () => {
+      if (narrow.matches && !teardown) teardown = build();
+      if (!narrow.matches && teardown) {
+        teardown();
+        teardown = null;
+      }
+    };
+    sync();
+    narrow.addEventListener("change", sync);
+  });
+</script>
+<script id="section-rail" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!document.body.classList.contains("home-page")) return;
+
+    const sections = Array.from(document.querySelectorAll(".about-body section.level2[id]"));
+    if (sections.length === 0) return;
+
+    const list = document.createElement("ul");
+    const anchors = new Map();
+
+    sections.forEach((section) => {
+      const heading = section.querySelector("h2");
+      if (!heading) return;
+
+      const icon = heading.querySelector("iconify-icon");
+      const label = Array.from(heading.childNodes)
+        .filter((node) => node !== icon)
+        .map((node) => node.textContent)
+        .join("")
+        .trim();
+      if (label === "") return;
+
+      const link = document.createElement("a");
+      link.className = "mc-section-rail__link";
+      link.setAttribute("href", `#${section.id}`);
+
+      // Built fresh rather than cloned, so the rail carries only the icon name
+      // and never inherits whatever accessibility attributes a heading icon
+      // happens to have; the whole mark is hidden and the label names the link.
+      const mark = document.createElement("span");
+      mark.className = "mc-section-rail__mark";
+      mark.setAttribute("aria-hidden", "true");
+      const iconName = icon?.getAttribute("icon");
+      if (iconName) {
+        const railIcon = document.createElement("iconify-icon");
+        railIcon.setAttribute("icon", iconName);
+        mark.appendChild(railIcon);
+      }
+      link.appendChild(mark);
+
+      const text = document.createElement("span");
+      text.className = "mc-section-rail__label";
+      text.textContent = label;
+      link.appendChild(text);
+
+      const item = document.createElement("li");
+      item.appendChild(link);
+      list.appendChild(item);
+      anchors.set(section.id, link);
+    });
+
+    if (anchors.size === 0) return;
+
+    const nav = document.createElement("nav");
+    nav.id = "mc-section-rail";
+    nav.className = "mc-section-rail";
+    nav.setAttribute("aria-label", "Page sections");
+    nav.appendChild(list);
+
+    // Placed before `main` so the tab order matches what the reader sees: the
+    // rail is painted at the top right, and appending to `body` would put it
+    // behind the whole page and the footer. It is `position: fixed`, so where
+    // it sits in the DOM does not move it.
+    const main = document.querySelector("main");
+    if (main && main.parentNode) {
+      main.parentNode.insertBefore(nav, main);
+    } else {
+      document.body.appendChild(nav);
+    }
+
+    // Bring the active link into view on whichever axis the list happens to
+    // scroll: sideways in the bottom dock, and downwards in the vertical rail
+    // on a window too short for even the smallest height tier. Scrolling the
+    // list itself rather than calling `scrollIntoView` keeps the page where the
+    // reader left it, and the jump is deliberately instant: the rail retargets
+    // on every section scrolled past, and animating each one reads as fidgeting.
+    // Offsets are measured against the nav, so the list's own offset comes off.
+    const revealActive = (link) => {
+      if (list.scrollWidth > list.clientWidth + 1) {
+        list.scrollLeft =
+          link.offsetLeft - list.offsetLeft + link.offsetWidth / 2 - list.clientWidth / 2;
+      }
+      if (list.scrollHeight > list.clientHeight + 1) {
+        list.scrollTop =
+          link.offsetTop - list.offsetTop + link.offsetHeight / 2 - list.clientHeight / 2;
+      }
+    };
+
+    // Centre a chip in the rail whenever it takes focus, from the keyboard or
+    // a click. In the bottom dock this keeps the focused chip away from the
+    // clipped edge of the strip.
+    nav.addEventListener("focusin", (event) => {
+      const link = event.target.closest(".mc-section-rail__link");
+      if (link) revealActive(link);
+    });
+
+    let activeId = null;
+    const setActive = (targetId) => {
+      if (activeId === targetId) return;
+      const previous = anchors.get(activeId);
+      if (previous) {
+        previous.classList.remove("active");
+        previous.removeAttribute("aria-current");
+      }
+      const current = anchors.get(targetId);
+      if (current) {
+        current.classList.add("active");
+        current.setAttribute("aria-current", "true");
+        revealActive(current);
+      }
+      activeId = targetId;
+    };
+
+    const tracked = sections.filter((section) => anchors.has(section.id));
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            setActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: "-20% 0px -70% 0px", threshold: 0 },
+      );
+      tracked.forEach((section) => observer.observe(section));
+
+      // The footer is not fixed, so it scrolls up under the rail at the end of
+      // the page, and shares its ink background. Retreat while it is in view.
+      const footer = document.querySelector("footer.footer");
+      if (footer) {
+        // Hiding the rail while it holds focus would drop the reader back to
+        // the top of the tab order, so the tuck waits for focus to leave. The
+        // observer only fires on a crossing, so that deferred tuck has to be
+        // re-applied on the way out; `focusout` is the only other trigger.
+        let footerVisible = false;
+        const syncTuck = () => {
+          if (footerVisible && nav.contains(document.activeElement)) return;
+          nav.classList.toggle("mc-section-rail--tucked", footerVisible);
+          // `visibility` only flips once the transition ends, so for 300ms the
+          // fading rail is still tabbable and focus landing on it is dropped
+          // when it finally hides. `inert` withdraws it at once.
+          nav.inert = footerVisible;
+        };
+
+        const footerObserver = new IntersectionObserver(
+          (entries) => {
+            footerVisible = entries[entries.length - 1].isIntersecting;
+            syncTuck();
+          },
+          { threshold: 0 },
+        );
+        footerObserver.observe(footer);
+
+        nav.addEventListener("focusout", (event) => {
+          if (!nav.contains(event.relatedTarget)) syncTuck();
+        });
+      }
+    }
+
+    // Seed from the fragment when the reader arrives on a deep link, so the
+    // rail does not announce the first section while they are somewhere else.
+    // Compared raw: the ids are Pandoc slugs, and `decodeURIComponent` throws
+    // on a malformed escape such as `#100%`, which would abort the whole setup.
+    const landed = window.location.hash.slice(1);
+    setActive(anchors.has(landed) ? landed : tracked[0].id);
+  });
+</script>
+<script id="ordinal-dates" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", function () {
+    const SELECTOR = [
+      ".date",
+      ".date-modified",
+      ".listing-date",
+      ".listing-file-modified",
+      ".blog-date",
+      ".project-date",
+      ".talks-date",
+      ".pub-date",
+    ].join(", ");
+    const PATTERN = /(\d+)(st|nd|rd|th)\b/g;
+
+    function wrapTextNode(node) {
+      const text = node.nodeValue;
+      const fragment = document.createDocumentFragment();
+      let cursor = 0;
+      let match;
+      PATTERN.lastIndex = 0;
+      while ((match = PATTERN.exec(text)) !== null) {
+        const [full, digits, suffix] = match;
+        const start = match.index;
+        if (start > cursor) {
+          fragment.appendChild(document.createTextNode(text.slice(cursor, start)));
+        }
+        fragment.appendChild(document.createTextNode(digits));
+        const sup = document.createElement("sup");
+        sup.className = "ordinal-suffix";
+        sup.textContent = suffix;
+        fragment.appendChild(sup);
+        cursor = start + full.length;
+      }
+      if (cursor === 0) return;
+      if (cursor < text.length) {
+        fragment.appendChild(document.createTextNode(text.slice(cursor)));
+      }
+      node.parentNode.replaceChild(fragment, node);
+    }
+
+    const elements = document.querySelectorAll(SELECTOR);
+    if (elements.length === 0) return;
+    elements.forEach(function (el) {
+      if (el.dataset.ordinalDates === "wrapped") return;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (node.parentNode && node.parentNode.classList && node.parentNode.classList.contains("ordinal-suffix")) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+      const targets = [];
+      let current = walker.nextNode();
+      while (current) {
+        targets.push(current);
+        current = walker.nextNode();
+      }
+      targets.forEach(wrapTextNode);
+      el.dataset.ordinalDates = "wrapped";
+    });
+  });
+</script>
+<script id="navbar-tooltips" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", function () {
+    if (typeof window.tippy !== "function") return;
+
+    const config = {
+      theme: "mc",
+      placement: "bottom",
+      arrow: false,
+      delay: [100, 0],
+      offset: [0, 6],
+      allowHTML: false,
+      appendTo: function () { return document.body; },
+    };
+
+    function bind(el, content) {
+      if (!el || !content || el.dataset.tippyBound === "1") return;
+      el.removeAttribute("title");
+      window.tippy(el, Object.assign({ content: content }, config));
+      el.dataset.tippyBound = "1";
+    }
+
+    document.querySelectorAll(".navbar a.nav-link, a.about-link").forEach(function (link) {
+      const icon = link.querySelector("iconify-icon[aria-label], iconify-icon[title]");
+      if (!icon) return;
+      const titleFirst = link.classList.contains("about-link");
+      const label = titleFirst
+        ? (icon.getAttribute("title") || icon.getAttribute("aria-label"))
+        : (icon.getAttribute("aria-label") || icon.getAttribute("title"));
+      icon.removeAttribute("title");
+      bind(link, label);
+    });
+
+    document.querySelectorAll(".quarto-color-scheme-toggle").forEach(function (toggle) {
+      bind(toggle, toggle.getAttribute("title") || toggle.getAttribute("aria-label"));
+    });
+
+    document.querySelectorAll("a.navbar-brand-logo").forEach(function (logo) {
+      bind(logo, "Home");
+    });
+
+    const searchEl = document.getElementById("quarto-search");
+    if (searchEl) {
+      // autocomplete.js renders the search button asynchronously, so it may not
+      // exist yet. Bind now if it does, otherwise watch until it appears.
+      const bindSearch = function () {
+        const button = searchEl.querySelector(".aa-DetachedSearchButton");
+        if (!button) return false;
+        const label = button.getAttribute("title") || searchEl.getAttribute("title");
+        // The wrapper carries its own title, which the browser would show as a
+        // native tooltip on top of the tippy one.
+        searchEl.removeAttribute("title");
+        // The title is the button's only accessible name and bind() strips it,
+        // so move it to aria-label first. a11y-fixes.html runs on
+        // DOMContentLoaded, too early to see this asynchronously rendered button.
+        if (label && !button.hasAttribute("aria-label")) {
+          button.setAttribute("aria-label", label);
+        }
+        bind(button, label);
+        return true;
+      };
+
+      if (!bindSearch()) {
+        const observer = new MutationObserver(function () {
+          if (bindSearch()) observer.disconnect();
+        });
+        observer.observe(searchEl, { childList: true, subtree: true });
+      }
+    }
+
+    const aboutImages = document.querySelectorAll("img.about-image");
+    if (aboutImages.length > 0) {
+      const titleEl = document.querySelector("header#title-block-header h1.title, h1.title");
+      const titleText = (titleEl && titleEl.textContent.trim()) || "";
+      aboutImages.forEach(function (img) {
+        bind(img, titleText || img.getAttribute("alt") || "Profile picture");
+      });
+    }
+  });
+</script>
+<script id="title-block-header-empty-clean" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  // Remove when https://github.com/quarto-dev/quarto-cli/issues/13537 is fixed.
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll('header#title-block-header div, header#title-block-header p').forEach(function (el) {
+      if (!el.textContent.trim()) {
+        el.style.display = "none";
+      }
+    });
+  });
+</script>
+<script id="a11y-fixes" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", () => {
+    // Logo link: with navbar.logo given as {light, dark}, Quarto writes alt=""
+    // on both images, because website-shared.ts applies logo-alt only when
+    // navbar.logo is a string. The link then has no accessible name.
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/15165 is fixed.
+    document.querySelectorAll("a.navbar-brand-logo:not([aria-label])").forEach((a) => {
+      a.setAttribute("aria-label", "Mickaël CANOUIL — home");
+    });
+
+    // The cite-as entry of the citation appendix: Quarto emits role="listitem"
+    // without a role="list" parent. Removing the role leaves a plain div.
+    // Related, for margin citations only: https://github.com/quarto-dev/quarto-cli/issues/14755
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/15171 is fixed.
+    document.querySelectorAll('.quarto-appendix-citeas[role="listitem"]').forEach((el) => {
+      el.removeAttribute("role");
+    });
+
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/14375 is fixed.
+    // Disambiguate duplicate banner landmarks. The Quarto title-block header
+    // (page-level) is also a <header>, which axe flags as a duplicate banner
+    // role alongside the site navbar. Strip the implicit banner role from the
+    // title-block via role="presentation" (header element disallows region).
+    const siteHeader = document.getElementById("quarto-header");
+    if (siteHeader && !siteHeader.getAttribute("aria-label")) {
+      siteHeader.setAttribute("aria-label", "Site banner");
+    }
+    const titleHeader = document.querySelector("header#title-block-header, header.quarto-title-block");
+    if (titleHeader) {
+      titleHeader.setAttribute("role", "presentation");
+    }
+
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/14384 is fixed.
+    // Listing category sidebar: Quarto emits <h5>Categories</h5> after page <h1>,
+    // breaking the heading order. Re-tag to <h2> so the document outline stays
+    // monotonic, and put the sidebar block in a labelled landmark.
+    document.querySelectorAll("h5.quarto-listing-category-title").forEach((h5) => {
+      const h2 = document.createElement("h2");
+      for (const attr of h5.attributes) h2.setAttribute(attr.name, attr.value);
+      h2.innerHTML = h5.innerHTML;
+      h5.replaceWith(h2);
+    });
+
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/14377 is fixed.
+    // Wrap orphan listing-category, listing-category-title, margin-header, and
+    // title-banner in labelled landmarks so axe's region rule passes. Skip if
+    // already inside another landmark (axe rejects nested top-level complementary).
+    const insideLandmark = (el) =>
+      el && el.closest('main, [role="main"], aside, [role="complementary"], nav, [role="navigation"], section[aria-label], section[aria-labelledby]');
+    const labelOnce = (el, role, label) => {
+      if (!el || el.getAttribute("role") || insideLandmark(el.parentElement)) return;
+      el.setAttribute("role", role);
+      if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", label);
+    };
+
+    // Group the listing categories title and list as one complementary landmark.
+    // Use <div role="complementary"> instead of <aside>: Quarto's quarto.js treats
+    // any <aside> as a margin-column conflict element and collapses the entire
+    // margin-sidebar into a navbar toggle when it intersects.
+    document.querySelectorAll(".quarto-listing-category-title").forEach((title) => {
+      const next = title.nextElementSibling;
+      if (next && next.classList.contains("quarto-listing-category") && !insideLandmark(title.parentElement)) {
+        const wrap = document.createElement("div");
+        wrap.setAttribute("role", "complementary");
+        wrap.setAttribute("aria-label", "Listing filters");
+        title.parentNode.insertBefore(wrap, title);
+        wrap.appendChild(title);
+        wrap.appendChild(next);
+      }
+    });
+    // Skip the mobile sidebar-toggle clone; it duplicates the desktop sidebar
+    // and would create non-unique landmarks.
+    const inToggleClone = (el) => el && el.closest(".quarto-sidebar-toggle-contents, .quarto-sidebar-toggle");
+
+    document.querySelectorAll(".quarto-listing-category").forEach((el) => {
+      if (inToggleClone(el)) return;
+      labelOnce(el, "complementary", "Listing filters");
+    });
+    document.querySelectorAll(".quarto-margin-header").forEach((el) => {
+      if (inToggleClone(el)) return;
+      if (el.querySelector('aside[aria-label="Listing filters"], .quarto-listing-category')) return;
+      labelOnce(el, "complementary", "Page metadata");
+    });
+    document.querySelectorAll(".quarto-title-banner").forEach((el) => labelOnce(el, "region", "Page header"));
+    document.querySelectorAll(".quarto-title-meta").forEach((el) => labelOnce(el, "region", "Page metadata"));
+
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/14868 is fixed.
+    // Quarto's sidebar-toggle clones the labelled landmarks into a mobile-only
+    // container after our handlers run. Suffix the cloned landmarks' labels so
+    // axe sees them as unique from the desktop originals.
+    const dedupeCloneLandmarks = () => {
+      document
+        .querySelectorAll('.quarto-sidebar-toggle-contents [role="complementary"], .quarto-sidebar-toggle-contents [role="region"], .quarto-sidebar-toggle-contents aside')
+        .forEach((el) => {
+          const label = el.getAttribute("aria-label");
+          if (label && !/\(mobile\)$/.test(label)) {
+            el.setAttribute("aria-label", `${label} (mobile)`);
+          }
+        });
+    };
+    dedupeCloneLandmarks();
+    setTimeout(dedupeCloneLandmarks, 50);
+    setTimeout(dedupeCloneLandmarks, 250);
+  });
+</script>
+<script id="sidebar-toggle-a11y" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", () => {
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/14969 is fixed.
+    // When margin content overlaps a side column, quarto.js swaps the column
+    // for a toggle whose title is a plain div with only an onclick handler.
+    // Give the title a button role, a tab stop, Enter and Space, and an
+    // aria-expanded state that follows the "expanded" class Quarto sets.
+    // Quarto builds the toggles after load and rebuilds them on scroll and
+    // resize, so watch the page for new ones.
+    // Quarto hides closed contents with height: 0 only, which leaves their
+    // links in the tab order, so mark closed contents inert.
+    const enhanced = new WeakSet();
+    const fallbackNames = {
+      "quarto-toc-toggle": "On this page",
+      "quarto-sidebarnav-toggle": "Site navigation",
+      "quarto-lefttoc-toggle": "On this page",
+    };
+
+    const enhance = (title) => {
+      if (enhanced.has(title)) return;
+      enhanced.add(title);
+      const container = title.parentElement;
+      const contents = container.querySelector(":scope > .quarto-sidebar-toggle-contents");
+
+      title.setAttribute("role", "button");
+      title.setAttribute("tabindex", "0");
+      if (!title.textContent.trim() && !title.hasAttribute("aria-label")) {
+        title.setAttribute("aria-label", fallbackNames[container.id] || "Toggle navigation");
+      }
+      if (contents) {
+        if (!contents.id) contents.id = `${container.id || "quarto-sidebar-toggle"}-contents`;
+        title.setAttribute("aria-controls", contents.id);
+        // The contents are clones of the hidden column, so they copy its inert.
+        for (const clone of contents.children) clone.inert = false;
+      }
+      title.querySelectorAll(".quarto-sidebar-toggle-icon").forEach((icon) => {
+        icon.setAttribute("aria-hidden", "true");
+      });
+
+      const syncExpanded = () => {
+        const expanded = container.classList.contains("expanded");
+        title.setAttribute("aria-expanded", String(expanded));
+        if (contents) contents.inert = !expanded;
+      };
+      syncExpanded();
+      new MutationObserver(syncExpanded).observe(container, { attributes: true, attributeFilter: ["class"] });
+
+      title.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        // Space would scroll the page, and Quarto closes the toggle on scroll.
+        event.preventDefault();
+        if (!event.repeat) title.click();
+      });
+    };
+
+    const enhanceWithin = (node) => {
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node.matches(".quarto-sidebar-toggle-title")) enhance(node);
+      node.querySelectorAll(".quarto-sidebar-toggle-title").forEach(enhance);
+    };
+
+    // While the toggle shows, quarto.js hides each child of the original
+    // column with an inline opacity: 0, and its links stay in the tab order.
+    // Make each hidden child inert, and follow Quarto when it shows it again.
+    document.querySelectorAll("#quarto-sidebar, #quarto-sidebar-toc-left, #quarto-margin-sidebar").forEach((column) => {
+      for (const child of column.children) {
+        const syncInert = () => {
+          child.inert = child.style.opacity === "0";
+        };
+        syncInert();
+        new MutationObserver(syncInert).observe(child, { attributes: true, attributeFilter: ["style"] });
+      }
+    });
+
+    enhanceWithin(document.body);
+    new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => mutation.addedNodes.forEach(enhanceWithin));
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+</script>
+<script id="callout-a11y" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", () => {
+    // In every titled callout, the hidden type label runs into the title,
+    // giving "NoteTitle" in the DOM text. Remove when
+    // https://github.com/quarto-dev/quarto-cli/issues/15177 is fixed.
+    document.querySelectorAll(".callout .callout-title-container > .screen-reader-only").forEach((label) => {
+      if (!/\s$/.test(label.textContent)) label.append(" ");
+    });
+
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/4934 is fixed.
+    // The header of a collapsible callout is a plain div with aria-expanded,
+    // no role and no tab stop, and its aria-label hides the title.
+    // Give the header a button role, a tab stop, and Enter and Space.
+    // Bootstrap keeps aria-expanded in step and hides the closed body with
+    // display: none, so the body needs no inert.
+    // A link in the title cannot sit inside a button, and Bootstrap cancels
+    // a click on a link inside its trigger. Then the chevron becomes the
+    // button: the toggle attributes move to it, and the title link only
+    // follows its href.
+    const moved = ["data-bs-toggle", "data-bs-target", "aria-controls", "aria-expanded"];
+    document.querySelectorAll(".callout > .callout-header[data-bs-toggle='collapse']").forEach((header) => {
+      header.removeAttribute("aria-label");
+
+      const title = header.querySelector(".callout-title-container");
+      header.querySelectorAll(".callout-icon, .callout-toggle").forEach((icon) => {
+        icon.setAttribute("aria-hidden", "true");
+      });
+
+      let control = header;
+      const chevron = header.querySelector(":scope > .callout-btn-toggle");
+      if (chevron && title?.querySelector("a[href], button, input, select, textarea")) {
+        control = chevron;
+        moved.forEach((name) => {
+          control.setAttribute(name, header.getAttribute(name));
+          header.removeAttribute(name);
+        });
+        control.setAttribute("aria-label", title.textContent.trim());
+      }
+      control.setAttribute("role", "button");
+      control.setAttribute("tabindex", "0");
+
+      control.addEventListener("keydown", (event) => {
+        // Keys pressed on a link or another control in the title are theirs.
+        if (event.target !== control) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        // Space would scroll the page.
+        event.preventDefault();
+        if (!event.repeat) control.click();
+      });
+    });
+  });
+</script>
+<script id="footnote-a11y" type="text/javascript">
+  /**
+   * @license MIT
+   * @copyright 2026 Mickaël Canouil
+   * @author Mickaël Canouil
+   */
+  document.addEventListener("DOMContentLoaded", () => {
+    // Remove when https://github.com/quarto-dev/quarto-cli/issues/15064 is fixed.
+    // The back-link of a footnote is only an arrow glyph, which a screen
+    // reader reads as "return" or nothing. Name it after the note.
+    document.querySelectorAll("section.footnotes .footnote-back").forEach((link) => {
+      const note = link.closest("li[id^='fn']");
+      const number = note ? note.id.replace("fn", "") : "";
+      if (!/^\d+$/.test(number)) return;
+      link.setAttribute("aria-label", `Back to note ${number} in the text`);
+    });
+  });
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/mickael\.canouil\.fr");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var opensNewContext = (link) => {
+        var target = (link.getAttribute("target") || "").toLowerCase();
+        return target !== "" && !["_self", "_parent", "_top"].includes(target);
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // an explicit target wins over the site-wide setting
+            if (link.getAttribute("target") === null) {
+              link.setAttribute("target", "_blank");
+            }
+            if (link.getAttribute("rel") === null && opensNewContext(link)) {
+              link.setAttribute("rel", "noopener");
+            }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+        if (opensNewContext(link)) {
+          describeNewWindow(link);
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<input type="hidden" id="giscus-base-theme" value="light">
+<input type="hidden" id="giscus-alt-theme" value="dark_dimmed">
+<script>
+  function loadGiscus() {
+    // Function to get the theme based on body class
+    const getTheme = () => {
+      let baseTheme = document.getElementById('giscus-base-theme').value;
+      let altTheme = document.getElementById('giscus-alt-theme').value;
+      if (authorPrefersDark) {
+          [baseTheme, altTheme] = [altTheme, baseTheme];
+      }
+      return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+    };
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "mcanouil/mickael.canouil.fr";
+    script.dataset.repoId = "MDEwOlJlcG9zaXRvcnkzNDcwODgwMDM=";
+    script.dataset.category = "Blog posts";
+    script.dataset.categoryId = "DIC_kwDOFLAkg84CwnxO";
+    script.dataset.mapping = "og:title";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "top";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  }
+  loadGiscus();
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Powered by <a href="https://quarto.org" target="_blank" rel="noopener noreferrer"><iconify-icon aria-hidden="true" inline="" icon="simple-icons:quarto"></iconify-icon> Quarto</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+<p>© <span id="current-year">2026</span> <a href="https://mickael.canouil.fr" target="_blank" rel="noopener noreferrer">Mickaël CANOUIL</a>. <a href="https://github.com/sponsors/mcanouil?o=esb" target="_blank" rel="noopener noreferrer"><iconify-icon aria-hidden="true" inline="" icon="octicon:heart-fill-16"></iconify-icon> Sponsor</a>.</p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mcanouil/mickael.canouil.fr/edit/main/posts/2026-12-10-quarto-extension-translations/index.qmd" target="_blank" rel="noopener noreferrer" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mcanouil/mickael.canouil.fr/issues/new" target="_blank" rel="noopener noreferrer" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>License: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
