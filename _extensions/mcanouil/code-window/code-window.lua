@@ -27,7 +27,6 @@ local checker = nil
 -- ============================================================================
 
 --- @class CodeWindowConfig
---- @field enabled boolean Whether code-window styling is enabled
 --- @field auto_filename boolean Whether to auto-generate filename from language
 --- @field style string Window decoration style ('macos', 'windows', 'default')
 --- @field cell_output boolean Whether the output of an executed cell is framed
@@ -44,19 +43,17 @@ local ATTRIBUTE_PREFIX = 'code-window-'
 --- Defaults for the two cases where the schema cannot answer: a format the
 --- extension does not act on, where the check never runs, and a schema that
 --- could not be read, which is a state this extension renders through rather
---- than stopping for. Everywhere else _schema.yml decides these seven, so the
+--- than stopping for. Everywhere else _schema.yml decides these six, so the
 --- values below are a fallback and not a second place to change one of them.
 --- HOTFIX_DEFAULTS, below, is the same kind of fallback for the hot-fixes.
---- All seven stay listed, because the second case has nothing else to read
+--- All six stay listed, because the second case has nothing else to read
 --- from, and an option added to the schema needs an entry here as well or it
 --- has no default at all on a format the extension does not act on.
---- Where the two disagree, the schema wins on html and typst, and a format
---- the extension does not act on reads "enabled" alone, which is the one that
---- chooses whether a block's attributes are checked. So keep that one in step
---- with the schema, and treat a difference in the other six as a thing to
---- correct rather than a thing that shows.
+--- Where the two disagree, the schema wins on html and typst, so treat a
+--- difference as a thing to correct rather than a thing that shows.
+--- The `enabled` switch is not listed: the guard in main.lua reads it, and no
+--- pass of this file runs once it is off.
 local FALLBACK_DEFAULTS = {
-  ['enabled'] = 'true',
   ['auto-filename'] = 'true',
   ['style'] = 'macos',
   ['cell-output'] = 'false',
@@ -97,13 +94,14 @@ local function acts_on_format()
   return CURRENT_FORMAT == 'html' or CURRENT_FORMAT == 'typst'
 end
 
---- Check whether this render draws chrome at all: the extension is on, and the
---- format is one it acts on. Every pass that exists only to serve the chrome
---- asks this before it does any work, so none of them has to carry its own
---- copy of the two conditions.
+--- Check whether this render draws chrome at all: the configuration is read,
+--- and the format is one the extension acts on. The guard in main.lua runs no
+--- pass at all when the switch is off. Every pass that exists only to serve the
+--- chrome asks this before it does any work, so none of them has to carry its
+--- own copy of the two conditions.
 --- @return boolean
 local function draws_chrome()
-  return CONFIG ~= nil and CONFIG.enabled and acts_on_format()
+  return CONFIG ~= nil and acts_on_format()
 end
 
 --- Check whether a block holds the output of an executed cell that the engine
@@ -205,7 +203,7 @@ end
 --- Resolve a block's attributes against the schema, then take this
 --- extension's attributes off the block.
 --- The resolved values are copied into a table of their own before anything
---- is removed. checker:attributes hands back the list it was given when it
+--- is removed. checker:element hands back the list it was given when it
 --- has no schema to check against, which is a case this extension carries on
 --- through by design, and the caller would then hold the block's live
 --- attributes. Taking them off would empty the very table every reader below
@@ -215,7 +213,7 @@ end
 --- @return string|nil auto_label Label written by the language module, if any
 local function resolve_and_take(block)
   local resolved = {}
-  for key, value in pairs(checker:attributes(block.attributes, 'CodeBlock')) do
+  for key, value in pairs(checker:element(block)) do
     resolved[key] = value
   end
   return resolved, take_block_attributes(block)
@@ -224,7 +222,7 @@ end
 --- Read the block-level style override from code-window-style attribute.
 --- Returns the validated style value or nil.
 --- An unrecognised value is not warned about here: the schema check this
---- block's caller already ran (checker:attributes, group "CodeBlock") reports
+--- block's caller already ran (checker:element) reports
 --- the same mistake in its own words, and this file's own message added
 --- nothing beyond restating the fallback, which the schema check's
 --- documented policy ("no finding stops a render") already implies for every
@@ -248,7 +246,7 @@ end
 --- Both callers are now covered by a schema check that reports an
 --- unrecognised value in its own words: the "collapse" document option by
 --- checker:options (Meta, below), and the "code-window-collapse" block
---- attribute by checker:attributes on the "CodeBlock" group
+--- attribute by checker:element
 --- (read_block_collapse, below). This function used to warn again for both,
 --- restating the same enum with no remedy, legal alternative, or
 --- format-specific consequence the schema message lacks, so neither call
@@ -929,7 +927,7 @@ function Meta(meta)
   local opts = meta_mod.get_options({
     extension = EXTENSION_NAME,
     keys = {
-      'enabled', 'auto-filename', 'style', 'cell-output', 'wrapper', 'collapse', 'lines-label',
+      'auto-filename', 'style', 'cell-output', 'wrapper', 'collapse', 'lines-label',
     },
     meta = meta,
     defaults = defaults,
@@ -979,7 +977,6 @@ function Meta(meta)
   end
 
   CONFIG = {
-    enabled = opts['enabled'] == 'true',
     auto_filename = opts['auto-filename'] == 'true',
     style = VALID_STYLES[opts['style']] and opts['style'] or 'macos',
     cell_output = opts['cell-output'] == 'true',
@@ -1002,7 +999,7 @@ function Meta(meta)
     end
   end
 
-  if CURRENT_FORMAT == 'html' and CONFIG.enabled then
+  if CURRENT_FORMAT == 'html' then
     html_mod.ensure_html_dependency({
       name = EXTENSION_NAME,
       stylesheets = { 'style.css' },
@@ -1020,13 +1017,11 @@ end
 --- Typst processing is handled by the Blocks filter.
 --- This handler runs on every CodeBlock structurally, for every format,
 --- because a plain `CodeBlock` filter entry is not format-scoped the way
---- CONFIG.enabled or CURRENT_FORMAT are. For a Typst render, the same block
+--- CONFIG or CURRENT_FORMAT are. For a Typst render, the same block
 --- is already checked once by process_typst_block through the Pandoc filter
---- above it in main.lua's filter list, so checker:attributes is called here
---- only in the two branches that do not overlap with that pass: the
---- disabled/unconfigured branch (where the Typst pass never runs at all,
---- because Pandoc() returns before reaching it) and the html branch (where
---- the Typst pass never runs either, because it is typst-only). Calling it
+--- above it in main.lua's filter list, so checker:element is called here
+--- only in the html branch, where the Typst pass never runs, because it is
+--- typst-only. Calling it
 --- unconditionally at the top of this function double-validated every
 --- CodeBlock-group attribute the Typst path leaves unstripped, such as
 --- code-window-collapse, which is HTML-only and never read on that path.
@@ -1047,21 +1042,6 @@ function CodeBlock(block)
   local is_plain_output = is_unnamed_cell_output(block)
   if cell_output.is_marked(block) then
     cell_output.strip(block)
-  end
-
-  -- A filter that draws nothing changes nothing an author wrote. The
-  -- attributes it would read stay on the block and reach the output, which is
-  -- also what a document with this extension not installed produces. Only
-  -- code-window-auto-label goes. The language module no longer writes it in
-  -- either of the two branches that clear it, since it asks the same question
-  -- before it runs, so what is left to clear is a document that wrote the
-  -- extension's own attribute name on a fence by hand. This holds for a filter
-  -- switched off, below, and for a format the extension does not act on, at
-  -- the end of this function.
-  if not CURRENT_FORMAT or not CONFIG or not CONFIG.enabled then
-    checker:attributes(block.attributes, 'CodeBlock')
-    block.attributes['code-window-auto-label'] = nil
-    return block
   end
 
   if CURRENT_FORMAT == 'html' then
@@ -1134,8 +1114,8 @@ local function process_typst_block(block, next_block)
     return { block }, false, nil
   end
 
-  -- Check this block's own attributes against the CodeBlock group of the
-  -- schema before anything below reads or rewrites them, in either branch.
+  -- Check this block's own attributes against the schema before anything
+  -- below reads or rewrites them, in either branch.
   local resolved, auto_label = resolve_and_take(block)
 
   -- The output of an executed cell keeps the shape Quarto gave it, annotations
@@ -1393,7 +1373,7 @@ end
 --- Also repairs HTML DecoratedCodeBlock filename propagation.
 --- Runs as a Pandoc filter to have full control over the document tree.
 function Pandoc(doc)
-  if not CONFIG or not CONFIG.enabled then
+  if not CONFIG then
     return doc
   end
 
