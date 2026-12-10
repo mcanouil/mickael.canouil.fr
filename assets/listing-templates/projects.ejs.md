@@ -99,7 +99,7 @@ function renderCategoryChips(item) {
         <div class="project-footer">
           <a class="project-repo" href="<%- item.path %>" target="_blank" rel="noopener noreferrer">Open repository &rarr;</a>
         </div>
-        <div class="project-categories listing-categories"><%= renderCategoryChips(item) %></div>
+        <div class="project-categories"><%= renderCategoryChips(item) %><span class="listing-categories" hidden><%= (item.categories || []).join(" ") %></span></div>
 <% if (item.template) { %>
         <span class="listing-template visually-hidden">template</span>
 <% } %>
