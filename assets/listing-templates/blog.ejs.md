@@ -15,7 +15,8 @@ function renderCategories(item) {
   const chips = item.categories
     .map((c) => `<span class="blog-category" onclick="window.quartoListingCategory('${utils.b64encode(c)}'); return false;">${c}</span>`)
     .join("");
-  return `<div class="blog-categories listing-categories">${chips}</div>`;
+  const searchText = `<span class="listing-categories" hidden>${item.categories.join(" ")}</span>`;
+  return `<div class="blog-categories">${chips}${searchText}</div>`;
 }
 %>
 
