@@ -22,10 +22,7 @@ local function postscript(div)
   local label = quarto.doc.language['postcard-ps']
   local first = div.content[1]
   if first and (first.t == 'Para' or first.t == 'Plain') then
-    first.content:insert(1, pandoc.Space())
-    first.content:insert(1, pandoc.Strong(label))
-  else
-    div.content:insert(1, pandoc.Para({ pandoc.Strong(label) }))
+    first.content = pandoc.Inlines({ pandoc.Strong(label), pandoc.Space() }) .. first.content
   end
   return div.content
 end

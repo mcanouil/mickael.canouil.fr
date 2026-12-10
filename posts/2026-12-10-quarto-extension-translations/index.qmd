@@ -107,7 +107,8 @@ A translation can contain a quote or a `#`, and Typst would read it as code.
 The raw block keeps the text as text.
 
 Then, the greeting includes the city, which comes from the `place` field of the document and not from the language file.
-The language file holds a `{place}` marker, and Typst swaps it for the value of `place` with `replace`.
+The language file holds a `{place}` marker, and Typst splits the string at the marker and joins the parts with the value of `place`.
+The value stays Typst content, so Quarto escapes it as it does for any other metadata.
 Each translation can put the marker where its grammar needs it.
 
 Finally, a custom `typst-show.typ` replaces the one from Quarto, which passes `lang` to the template.
@@ -138,7 +139,7 @@ Typst does not know what to do with a `ps` div either, so the filter turns it in
 
 A Lua filter reads the strings from `quarto.doc.language`:
 
-```{.lua include="assets/_extensions/postcard/postcard.lua" filename="postcard.lua" start-line=17 end-line=36}
+```{.lua include="assets/_extensions/postcard/postcard.lua" filename="postcard.lua" start-line=17 end-line=33}
 ```
 
 ## One Source, Two Languages

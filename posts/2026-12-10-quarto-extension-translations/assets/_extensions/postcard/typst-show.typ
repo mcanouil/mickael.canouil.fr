@@ -15,10 +15,7 @@ $endif$
 #set text(font: "Source Serif 4", size: 10pt, fill: ink)
 
 #let greeting = text(size: 17pt, style: "italic", fill: red)[
-  #`$quarto.language.postcard-greeting$`.text.replace(
-    "{place}",
-    `$place$`.text,
-  )
+  #`$quarto.language.postcard-greeting$`.text.split("{place}").join([$place$])
 ]
 
 #let stamp = box(
@@ -35,7 +32,7 @@ $endif$
 #let postmark = circle(radius: 9mm, stroke: 1pt + red)[
   #set align(center + horizon)
   #text(size: 6pt, fill: red, tracking: 1pt)[
-    #upper(`$place$`.text)
+    #upper[$place$]
   ]
 ]
 
