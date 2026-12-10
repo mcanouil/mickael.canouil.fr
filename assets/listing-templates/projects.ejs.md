@@ -5,11 +5,16 @@
 
 const featured = items.filter(i => i.featured === true);
 
+// list.js searches the HTML of each `listing-*` field, so the chips' onclick code
+// would match; the hidden span gives it the category names as plain text.
+// Remove when https://github.com/quarto-dev/quarto-cli/issues/15500 is fixed.
 function renderCategoryChips(item) {
-  if (!item.categories) return "";
-  return item.categories
+  if (!item.categories || !item.categories.length) return "";
+  const chips = item.categories
     .map((c) => `<span class="project-category" onclick="window.quartoListingCategory('${utils.b64encode(c)}'); return false;">${c}</span>`)
     .join("");
+  const searchText = `<span class="listing-categories" hidden>${item.categories.join(" ")}</span>`;
+  return `${chips}${searchText}`;
 }
 %>
 
@@ -99,7 +104,7 @@ function renderCategoryChips(item) {
         <div class="project-footer">
           <a class="project-repo" href="<%- item.path %>" target="_blank" rel="noopener noreferrer">Open repository &rarr;</a>
         </div>
-        <div class="project-categories"><%= renderCategoryChips(item) %><span class="listing-categories" hidden><%= (item.categories || []).join(" ") %></span></div>
+        <div class="project-categories"><%= renderCategoryChips(item) %></div>
 <% if (item.template) { %>
         <span class="listing-template visually-hidden">template</span>
 <% } %>
