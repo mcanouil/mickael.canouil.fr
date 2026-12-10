@@ -53,7 +53,7 @@ $endif$
   ],
   grid.cell(stroke: (left: 0.6pt + grey), inset: (left: 6mm))[
     #align(right, stamp)
-    #place(top + right, dx: -16mm, dy: 18mm, postmark)
+    #place(top + right, dx: -21mm, dy: 18mm, postmark)
     #v(1fr)
     #text(size: 8pt, tracking: 1pt, fill: grey)[
       #upper(`$quarto.language.postcard-to$`.text)
