@@ -776,7 +776,7 @@ in R card holding an R script.
 </section>
 <section id="responsiveness" class="level3">
 <h3 class="anchored" data-anchor-id="responsiveness">Responsiveness</h3>
-<p>The app stays responsive while it computes, thanks to <a href="https://mirai.r-lib.org/">mirai</a>, the asynchronous framework of Charlie Gao (<span><a href="https://github.com/shikokuchuo" title="GitHub">@shikokuchuo</a><span class="gitlink-badge badge" title="GitHub" aria-label="GitHub platform" style="background-color: #c3c3c3; color: #000000;">GitHub</span></span>). NACHO 3.0 suggests <code>mirai</code> and does not require it, so the app runs without it. When <code>mirai</code> is installed, the app hands three jobs to background R processes, and the page keeps answering you.</p>
+<p>The app stays responsive while it computes, thanks to <a href="https://mirai.r-lib.org/">mirai</a>, the asynchronous framework of Charlie Gao (<span><a href="https://github.com/shikokuchuo" title="GitHub">@shikokuchuo</a><span class="gitlink-badge badge" style="background-color: #c3c3c3; color: #000000;" title="GitHub" aria-label="GitHub platform">GitHub</span></span>). NACHO 3.0 suggests <code>mirai</code> and does not require it, so the app runs without it. When <code>mirai</code> is installed, the app hands three jobs to background R processes, and the page keeps answering you.</p>
 <ul>
 <li>Importing: reading the RCC files no longer freezes the page, and the line under <strong>Import</strong> shows the current stage.</li>
 <li>Reporting: the Export page renders the HTML or PDF report in the background.</li>
@@ -1530,10 +1530,12 @@ Report. <em>Mickael.canouil.fr</em>. <a href="https://mickael.canouil.fr/posts/2
       node.parentNode.replaceChild(fragment, node);
     }
 
-    const elements = document.querySelectorAll(SELECTOR);
-    if (elements.length === 0) return;
-    elements.forEach(function (el) {
-      if (el.dataset.ordinalDates === "wrapped") return;
+    function wrapDates(root) {
+      const elements = root.matches(SELECTOR) ? [root] : root.querySelectorAll(SELECTOR);
+      elements.forEach(wrapDate);
+    }
+
+    function wrapDate(el) {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
         acceptNode: function (node) {
           if (node.parentNode && node.parentNode.classList && node.parentNode.classList.contains("ordinal-suffix")) {
@@ -1549,7 +1551,21 @@ Report. <em>Mickael.canouil.fr</em>. <a href="https://mickael.canouil.fr/posts/2
         current = walker.nextNode();
       }
       targets.forEach(wrapTextNode);
-      el.dataset.ordinalDates = "wrapped";
+    }
+
+    wrapDates(document.body);
+
+    // list.js keeps the items of other pages detached, and inserts them when the
+    // page or the search changes, after this script ran on DOMContentLoaded.
+    const observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        mutation.addedNodes.forEach(function (node) {
+          if (node.nodeType === Node.ELEMENT_NODE) wrapDates(node);
+        });
+      });
+    });
+    document.querySelectorAll(".quarto-listing").forEach(function (listing) {
+      observer.observe(listing, { childList: true, subtree: true });
     });
   });
 </script>

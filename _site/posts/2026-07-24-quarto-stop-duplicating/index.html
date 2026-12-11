@@ -848,7 +848,7 @@ Warning
 <div class="callout-body-container callout-body">
 <p>Three things caught me out while writing real modules with these filters.</p>
 <ul>
-<li>Quarto’s own conditional-content filter rewrites <code>.content-visible</code> and <code>.content-hidden</code> divs and strips custom attributes from them, so a <code>prism</code> attribute placed on that fence disappears without a word (<a href="https://github.com/quarto-dev/quarto-cli/issues/14289"><span><span title="GitHub">quarto-dev/quarto-cli#14289</span><span class="gitlink-badge badge" aria-label="GitHub platform" title="GitHub" style="background-color: #c3c3c3; color: #000000;">GitHub</span></span></a>). Put it on an inner div instead.</li>
+<li>Quarto’s own conditional-content filter rewrites <code>.content-visible</code> and <code>.content-hidden</code> divs and strips custom attributes from them, so a <code>prism</code> attribute placed on that fence disappears without a word (<a href="https://github.com/quarto-dev/quarto-cli/issues/14289"><span><span title="GitHub">quarto-dev/quarto-cli#14289</span><span class="gitlink-badge badge" style="background-color: #c3c3c3; color: #000000;" title="GitHub" aria-label="GitHub platform">GitHub</span></span></a>). Put it on an inner div instead.</li>
 <li><code>cascade</code> does not hoist a <code>---</code> that sits inside a <code>.panel-tabset</code> div, so a slide break there is left alone rather than split into a continuation slide.</li>
 <li>The first child of a section heading should be a heading, not prose. Otherwise <code>cascade</code> reads the slide level wrongly and repeats the wrong heading on the continuation slides.</li>
 </ul>
@@ -1419,10 +1419,12 @@ CANOUIL, M. (2026-07-24). Stop Duplicating Your Quarto Source.
       node.parentNode.replaceChild(fragment, node);
     }
 
-    const elements = document.querySelectorAll(SELECTOR);
-    if (elements.length === 0) return;
-    elements.forEach(function (el) {
-      if (el.dataset.ordinalDates === "wrapped") return;
+    function wrapDates(root) {
+      const elements = root.matches(SELECTOR) ? [root] : root.querySelectorAll(SELECTOR);
+      elements.forEach(wrapDate);
+    }
+
+    function wrapDate(el) {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
         acceptNode: function (node) {
           if (node.parentNode && node.parentNode.classList && node.parentNode.classList.contains("ordinal-suffix")) {
@@ -1438,7 +1440,21 @@ CANOUIL, M. (2026-07-24). Stop Duplicating Your Quarto Source.
         current = walker.nextNode();
       }
       targets.forEach(wrapTextNode);
-      el.dataset.ordinalDates = "wrapped";
+    }
+
+    wrapDates(document.body);
+
+    // list.js keeps the items of other pages detached, and inserts them when the
+    // page or the search changes, after this script ran on DOMContentLoaded.
+    const observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        mutation.addedNodes.forEach(function (node) {
+          if (node.nodeType === Node.ELEMENT_NODE) wrapDates(node);
+        });
+      });
+    });
+    document.querySelectorAll(".quarto-listing").forEach(function (listing) {
+      observer.observe(listing, { childList: true, subtree: true });
     });
   });
 </script>
