@@ -568,11 +568,11 @@ says &quot;Coucou de Lille&quot;, &quot;Port payé&quot; and &quot;À&quot;.
 <p>Quarto has had a <code>language</code> option for a long time. It sets the text Quarto writes for you, such as “Table of contents” or “Figure”, and it already comes in many languages. An extension can add its own keys there, but until recently these keys reached a Lua filter and not a template.</p>
 <p>Three changes made the rest possible:</p>
 <ul>
-<li>Quarto 1.10 added the <code>$quarto.language.&lt;key&gt;$</code> variable to Pandoc templates (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/14530" title="GitHub">quarto-dev/quarto-cli#14530</a><span class="gitlink-badge badge" title="GitHub" aria-label="GitHub platform" style="background-color: #c3c3c3; color: #000000;">GitHub</span></span>, by Christophe Dervieux).</li>
-<li>Quarto 1.11 fixed custom keys, which Quarto accepted and then dropped, so they now reach the templates too (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/14773" title="GitHub">quarto-dev/quarto-cli#14773</a><span class="gitlink-badge badge" title="GitHub" aria-label="GitHub platform" style="background-color: #c3c3c3; color: #000000;">GitHub</span></span>).</li>
-<li>Quarto 1.12.1 reads the language file of a format extension from the extension folder, and loads <code>_language-fr.yml</code> next to <code>_language.yml</code> when the document sets <code>lang: fr</code> (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/15274" title="GitHub">quarto-dev/quarto-cli#15274</a><span class="gitlink-badge badge" title="GitHub" aria-label="GitHub platform" style="background-color: #c3c3c3; color: #000000;">GitHub</span></span>).</li>
+<li>Quarto 1.10 added the <code>$quarto.language.&lt;key&gt;$</code> variable to Pandoc templates (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/14530" title="GitHub">quarto-dev/quarto-cli#14530</a><span class="gitlink-badge badge" title="GitHub" style="background-color: #c3c3c3; color: #000000;" aria-label="GitHub platform">GitHub</span></span>, by Christophe Dervieux).</li>
+<li>Quarto 1.11 fixed custom keys, which Quarto accepted and then dropped, so they now reach the templates too (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/14773" title="GitHub">quarto-dev/quarto-cli#14773</a><span class="gitlink-badge badge" title="GitHub" style="background-color: #c3c3c3; color: #000000;" aria-label="GitHub platform">GitHub</span></span>).</li>
+<li>Quarto 1.12.1 reads the language file of a format extension from the extension folder, and loads <code>_language-fr.yml</code> next to <code>_language.yml</code> when the document sets <code>lang: fr</code> (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/15274" title="GitHub">quarto-dev/quarto-cli#15274</a><span class="gitlink-badge badge" title="GitHub" style="background-color: #c3c3c3; color: #000000;" aria-label="GitHub platform">GitHub</span></span>).</li>
 </ul>
-<p>I wrote the last two because I wanted them for my own extensions. Before <span><a href="https://github.com/quarto-dev/quarto-cli/issues/15274" title="GitHub">quarto-dev/quarto-cli#15274</a><span class="gitlink-badge badge" title="GitHub" aria-label="GitHub platform" style="background-color: #c3c3c3; color: #000000;">GitHub</span></span>, an extension that set <code>language: _language.yml</code> stopped the render with a “does not exist” error, because Quarto looked for the file in the wrong folder.</p>
+<p>I wrote the last two because I wanted them for my own extensions. Before <span><a href="https://github.com/quarto-dev/quarto-cli/issues/15274" title="GitHub">quarto-dev/quarto-cli#15274</a><span class="gitlink-badge badge" title="GitHub" style="background-color: #c3c3c3; color: #000000;" aria-label="GitHub platform">GitHub</span></span>, an extension that set <code>language: _language.yml</code> stopped the render with a “does not exist” error, because Quarto looked for the file in the wrong folder.</p>
 </section>
 <section id="the-postcard-format" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="the-postcard-format"><span class="header-section-number">2</span> The Postcard Format</h2>
@@ -878,7 +878,7 @@ Listing&nbsp;1: One document for both postcards.
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Put each key under the language code that matches <code>lang</code>, for example <code>fr:</code> or <code>en:</code>. A key at the top level of <code>language</code> applies only to a language that the format does not translate. For a language that it translates, the value of the format replaces your key (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/15349" title="GitHub">quarto-dev/quarto-cli#15349</a><span class="gitlink-badge badge" title="GitHub" aria-label="GitHub platform" style="background-color: #c3c3c3; color: #000000;">GitHub</span></span>).</p>
+<p>Put each key under the language code that matches <code>lang</code>, for example <code>fr:</code> or <code>en:</code>. A key at the top level of <code>language</code> applies only to a language that the format does not translate. For a language that it translates, the value of the format replaces your key (<span><a href="https://github.com/quarto-dev/quarto-cli/issues/15349" title="GitHub">quarto-dev/quarto-cli#15349</a><span class="gitlink-badge badge" title="GitHub" style="background-color: #c3c3c3; color: #000000;" aria-label="GitHub platform">GitHub</span></span>).</p>
 </div>
 </div>
 </section>
@@ -1500,10 +1500,12 @@ Languages. <em>Mickael.canouil.fr</em>. <a href="https://mickael.canouil.fr/post
       node.parentNode.replaceChild(fragment, node);
     }
 
-    const elements = document.querySelectorAll(SELECTOR);
-    if (elements.length === 0) return;
-    elements.forEach(function (el) {
-      if (el.dataset.ordinalDates === "wrapped") return;
+    function wrapDates(root) {
+      const elements = root.matches(SELECTOR) ? [root] : root.querySelectorAll(SELECTOR);
+      elements.forEach(wrapDate);
+    }
+
+    function wrapDate(el) {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
         acceptNode: function (node) {
           if (node.parentNode && node.parentNode.classList && node.parentNode.classList.contains("ordinal-suffix")) {
@@ -1519,7 +1521,21 @@ Languages. <em>Mickael.canouil.fr</em>. <a href="https://mickael.canouil.fr/post
         current = walker.nextNode();
       }
       targets.forEach(wrapTextNode);
-      el.dataset.ordinalDates = "wrapped";
+    }
+
+    wrapDates(document.body);
+
+    // list.js keeps the items of other pages detached, and inserts them when the
+    // page or the search changes, after this script ran on DOMContentLoaded.
+    const observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        mutation.addedNodes.forEach(function (node) {
+          if (node.nodeType === Node.ELEMENT_NODE) wrapDates(node);
+        });
+      });
+    });
+    document.querySelectorAll(".quarto-listing").forEach(function (listing) {
+      observer.observe(listing, { childList: true, subtree: true });
     });
   });
 </script>
