@@ -10,6 +10,9 @@ function renderThumb(item, klass) {
   return `<a class="${klass}" href="${item.path}" aria-hidden="true" tabindex="-1">${inner}</a>`;
 }
 
+// list.js searches the HTML of each `listing-*` field, so the chips' onclick code
+// would match; the hidden span gives it the category names as plain text.
+// Remove when https://github.com/quarto-dev/quarto-cli/issues/15500 is fixed.
 function renderCategories(item) {
   if (!item.categories || !item.categories.length) return "";
   const chips = item.categories
