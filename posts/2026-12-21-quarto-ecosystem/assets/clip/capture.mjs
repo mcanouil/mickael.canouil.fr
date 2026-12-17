@@ -38,7 +38,7 @@ await page.waitForFunction(() => window.__clipReady === true);
 const started = await page.evaluate(() => window.__clipStartedAt);
 const pace = await page.evaluate(() => window.__clipPace ?? 1);
 await page.waitForTimeout(26900 * pace - (Date.now() - started));
-await page.screenshot({ path: join(post, "featured.png") });
+await page.screenshot({ path: join(here, "poster.png") });
 await page.waitForFunction(() => window.__clipDone === true, null, { timeout: 20000 });
 await context.close();
 await browser.close();
