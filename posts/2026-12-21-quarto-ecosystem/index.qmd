@@ -10,6 +10,21 @@ jupyter: python3
 execute:
   echo: false
 image: featured.png
+extensions:
+  typst-render:
+    output-directory: ./assets/typst-render
+    format: svg
+    preamble: assets/typst/_preamble.typ
+    classes: hero-art
+    align: center
+    cache: false
+    width: 18cm
+    background:
+      light: "#fafafa"
+      dark: "#161616"
+    foreground:
+      light: "#111827"
+      dark: "#f5f5f4"
 image-alt: |
   Placeholder for the featured image of the post on the Quarto ecosystem.
 ---
@@ -20,9 +35,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path("assets/scripts").resolve()))
 
-import charts
 import ecosystem
 
 data = Path("assets/data")
@@ -36,7 +51,6 @@ creators = fig["creators"]
 creator_names = [c["name"] for c in creators]
 top_names = f"{', '.join(creator_names[:-1])} and {creator_names[-1]}"
 share = round(100 * fig["active"] / fig["total"])
-growth = ecosystem.growth(exts)
 ```
 
 ## The Extensions Meadow
@@ -46,50 +60,28 @@ The directory lists `{python} fig["total"]` extensions at the time of writing.
 Most of the meadow is in flower.
 
 An extension can contribute more than one type, and I count it once for each type.
-That is why the types below add up to `{python} sum(types.values())`, which is more than `{python} fig["total"]`.
+That is why the types in the figure add up to `{python} sum(types.values())`, which is more than `{python} fig["total"]`.
 Filters are the largest group at `{python} types["filter"]`, followed by formats at `{python} types["format"]`.
 Shortcodes come next with `{python} types["shortcode"]`, then Reveal.js plugins with `{python} types["revealjs-plugin"]`.
 
-```{python}
-#| output: asis
-print(charts.types_chart(types))
+```{typst}
+//| file: assets/typst/statistics.typ
+//| output-filename: statistics.svg
+//| alt: "A figure titled Quarto Extensions Keep Growing, with three panels. On the left, two lines rise from 2022 to 2026 by repository creation year: extensions in blue go 83, 165, 241, 294 and 413, and creators in orange go 44, 79, 106, 126 and 171; a note says 119 extensions are new in 2026, a record year. Top right, horizontal bars count what the extensions contribute: filter 201, format 135, shortcode 72, revealjs-plugin 55 and 6 other types 20. Bottom right, the top active creators: Mickaël Canouil with 43 of 43 extensions active, Emil Hvitfeldt 34 of 37 and James J Balamuta 20 of 22."
 ```
 
-The total went up every year.
-The line below adds up the extensions by the year their repository was created.
-
-```{python}
-#| output: asis
-print(charts.growth_chart(growth))
-```
+The total went up every year, and the figure adds up the extensions by the year their repository was created.
 
 Three creators stand out by the number of extensions they keep active: `{python} top_names`.
 The ranking counts active extensions first, then total extensions.
 
-```{python}
-#| output: asis
-rows = [
-    "| Creator | Active | Total |",
-    "| --- | ---: | ---: |",
-    *(f"| {c['name']} | {c['active']} | {c['total']} |" for c in creators),
-]
-print("\n".join(rows))
-```
-
 These are the ten most starred extensions among the active ones.
 
-```{python}
-#| output: asis
-rows = [
-    "| Extension | Creator | Stars |",
-    "| --- | --- | ---: |",
-]
-for ext in fig["top_extensions"]:
-    owner = ext["owner"]
-    label = names.get(owner.lower(), owner)
-    team = " (maintained by the Quarto team)" if ext["maintained_by_quarto_team"] else ""
-    rows.append(f"| [{ext['name']}]({ext['url']}) | {label}{team} | {ext['stargazerCount']:,} |")
-print("\n".join(rows))
+```{typst}
+//| file: assets/typst/top-extensions.typ
+//| output-filename: top-extensions.svg
+//| width: 13cm
+//| alt: "A table of the ten most starred active extensions, with a bar for the stars of each: quarto-webr by James J Balamuta 451, quarto-revealjs-clean by Grant McDermott 422, hikmah-academic-quarto by Andrew Heiss 293, apaquarto by W. Joel Schneider 273, quarto-live by R for WebAssembly 272, closeread by Qmd Lab 242, quarto-marimo by marimo 209, quarto-revealjs-editable by Emil Hvitfeldt 176, diatypst by marten 173 and quarto-clean-typst by Kazuharu Yanagimoto 166."
 ```
 
 ### How I Counted
