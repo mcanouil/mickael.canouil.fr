@@ -77,11 +77,18 @@ The ranking counts active extensions first, then total extensions.
 
 These are the ten most starred extensions among the active ones.
 
-```{typst}
-//| file: assets/typst/top-extensions.typ
-//| output-filename: top-extensions.svg
-//| width: 13cm
-//| alt: "A table of the ten most starred active extensions, with a bar for the stars of each: quarto-webr by James J Balamuta 451, quarto-revealjs-clean by Grant McDermott 422, hikmah-academic-quarto by Andrew Heiss 293, apaquarto by W. Joel Schneider 273, quarto-live by R for WebAssembly 272, closeread by Qmd Lab 242, quarto-marimo by marimo 209, quarto-revealjs-editable by Emil Hvitfeldt 176, diatypst by marten 173 and quarto-clean-typst by Kazuharu Yanagimoto 166."
+```{python}
+#| output: asis
+rows = [
+    "| Extension | Creator | Stars |",
+    "| --- | --- | ---: |",
+]
+for ext in fig["top_extensions"]:
+    owner = ext["owner"]
+    label = names.get(owner.lower(), owner)
+    team = " (maintained by the Quarto team)" if ext["maintained_by_quarto_team"] else ""
+    rows.append(f"| [{ext['name']}]({ext['url']}) | {label}{team} | {ext['stargazerCount']:,} |")
+print("\n".join(rows))
 ```
 
 ### How I Counted
