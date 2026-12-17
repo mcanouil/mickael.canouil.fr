@@ -132,6 +132,11 @@ print("\n:::")
 At the bottom is [Pandoc](https://pandoc.org), the document converter that Quarto is built on.
 On top of it grows [Quarto](https://quarto.org) itself, the `quarto-cli` repository of the [`quarto-dev`](https://github.com/quarto-dev) organisation.
 Next to it, a younger tree is [Quarto 2](https://github.com/quarto-dev/q2), a rewrite in Rust.
+To try Quarto, download it from the [Get Started](https://quarto.org/docs/get-started/) page, then render your first document:
+
+```bash
+quarto render hello.qmd
+```
 
 ::: {.highlight}
 Quarto 2 is experimental and it is the future.
@@ -149,24 +154,91 @@ It is built on Quarto 2, it is experimental, and the [public preview](https://pu
 There is a [summary site](https://quarto-dev.github.io/quarto-hub) and the source lives in [`quarto-dev/q2`](https://github.com/quarto-dev/q2).
 
 Publishing has its place too: [`quarto-actions`](https://github.com/quarto-dev/quarto-actions) is the weather of the landscape, with the GitHub Actions that render and publish your projects.
+Two steps in a workflow are enough to render a project on GitHub:
+
+```yaml
+- uses: quarto-dev/quarto-actions/setup@v2
+- uses: quarto-dev/quarto-actions/render@v2
+```
 
 ## Where You Work
 
 Most people meet Quarto in an editor.
 The [VS Code and Positron extension](https://github.com/quarto-dev/quarto) is the main one.
+Positron ships with it, and VS Code users can add it in one click.
+
+[Install the Quarto extension in VS Code](vscode:extension/quarto.quarto){.btn .btn-outline-primary .btn-sm}
+
 [`quarto-nvim`](https://github.com/quarto-dev/quarto-nvim) covers Neovim, and [`jupyterlab-quarto`](https://github.com/quarto-dev/jupyterlab-quarto) covers JupyterLab.
 For R, the [`quarto`](https://github.com/quarto-dev/quarto-r) package renders and publishes from the console.
+
+::: {.panel-tabset}
+
+## Neovim
+
+Add the plugin to your [lazy.nvim](https://github.com/folke/lazy.nvim) specification:
+
+```lua
+return {
+  {
+    "quarto-dev/quarto-nvim",
+    dependencies = { "jmbuhr/otter.nvim", "nvim-treesitter/nvim-treesitter" },
+  },
+}
+```
+
+## JupyterLab
+
+```bash
+pip install jupyterlab-quarto
+```
+
+## R
+
+```r
+install.packages("quarto")
+quarto::quarto_render("hello.qmd")
+```
+
+:::
 
 [Quarto Wizard](https://m.canouil.dev/quarto-wizard/) perches on the VS Code and Positron branch.
 It is the bridge between the editor and the extensions below, because you can find, install and update extensions without leaving the editor.
 I maintain it.
 
+[Install Quarto Wizard in VS Code](vscode:extension/mcanouil.quarto-wizard){.btn .btn-outline-primary .btn-sm}
+[Install Quarto Wizard in Positron](positron:extension/mcanouil.quarto-wizard){.btn .btn-outline-primary .btn-sm}
+
+Once it is installed, open the Command Palette and run `Quarto Wizard: Install Extensions`.
+Pick one or more extensions from the list, and Quarto Wizard adds them to your project.
+It is also on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=mcanouil.quarto-wizard) and [Open VSX](https://open-vsx.org/extension/mcanouil/quarto-wizard), and the [installation guide](https://m.canouil.dev/quarto-wizard/getting-started/installation.html) covers the other ways to get it.
+
 ## Help From AI Agents
 
 AI coding agents now write a good share of Quarto documents.
 The [`posit-dev/skills`](https://github.com/posit-dev/skills) repository holds skills that teach an agent how to do it well.
-The `quarto` group has `quarto-authoring`, and two related skills sit next to it: `brand-yml`, for brand files, and `alt-text`, for accessible figures.
+The `quarto` group has [`quarto-authoring`](https://github.com/posit-dev/skills/tree/main/quarto/quarto-authoring), and two related skills sit next to it: [`brand-yml`](https://github.com/posit-dev/skills/tree/main/brand-yml), for brand files, and [`alt-text`](https://github.com/posit-dev/skills/tree/main/alt-text), for accessible figures.
 The landscape shows them as a hive.
+
+In Claude Code, add the repository as a plugin marketplace, then install the `quarto` group:
+
+```
+/plugin marketplace add posit-dev/skills
+/plugin install quarto@posit-dev-skills
+```
+
+For other agents, such as Codex or Cursor, the `skills` command lists the skills and installs the ones you pick:
+
+```bash
+npx skills add posit-dev/skills --list
+```
+
+You don't call a skill by name.
+Ask for the task, and the agent loads the skill that matches it:
+
+```
+Convert report.Rmd to a Quarto document and add alt text to its figures.
+```
 
 ## The Extensions Meadow
 
@@ -214,11 +286,17 @@ print("\n".join(rows))
 For current numbers, use the live [extensions directory](https://m.canouil.dev/quarto-extensions/).
 The page here is a snapshot.
 
+Each extension in the directory comes with the command that installs it.
+For example, this adds the Font Awesome extension that the Quarto team maintains:
+
+```bash
+quarto add quarto-ext/fontawesome
+```
+
 ## My Place in the Ecosystem
 
 Before I talk about my own tools, here is where I stand.
 I am a community member and a contributor, working alongside the Quarto team.
-I am not a member of the Quarto team.
 
 I keep `{python} creators[0]["active"]` of my `{python} creators[0]["total"]` extensions active.
 That makes me the top creator of active extensions.
@@ -226,14 +304,12 @@ I have merged 91 pull requests in `quarto-cli`, 93 in `quarto-web` and 12 in the
 [Awesome Quarto](https://github.com/mcanouil/awesome-quarto) started in July 2022 and has 2.2k stars.
 I run the extensions directory, and I released the first version of Quarto Wizard in November 2024.
 
-My projects are independent.
-Posit and the Quarto team do not support them and do not endorse them.
-Nothing in this post, in the landscape or in the clip says otherwise.
+I build my projects on my own.
+Posit and the Quarto team don't support or endorse them, so questions and bug reports about them go to me, in each project's repository.
 
 ## Tools That Keep It Growing
 
 These are the projects I maintain to help the ecosystem grow.
-They are mine, and I list them openly.
 
 | Project | What it does |
 | --- | --- |
@@ -244,6 +320,76 @@ They are mine, and I list them openly.
 | [Awesome Quarto](https://github.com/mcanouil/awesome-quarto) | A curated list of Quarto resources. |
 | [Completions](https://m.canouil.dev/quarto-completions/) | Shell completions for the `quarto` command, for bash, zsh, fish and PowerShell. |
 | [Codespaces](https://m.canouil.dev/quarto-codespaces/) | A Codespaces and Dev Containers setup to try Quarto online. |
+
+::: {.panel-tabset}
+
+## Extensions Updater
+
+Add a workflow such as `.github/workflows/update-extensions.yml`, and it opens a pull request each time an extension of your project has a new version:
+
+```yaml
+name: Update Quarto Extensions
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: mcanouil/quarto-extensions-updater@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+## Completions
+
+On macOS and Linux, the installer detects your shell:
+
+```bash
+curl -fsSL https://m.canouil.dev/quarto-completions/install.sh | bash
+```
+
+On Windows, in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://m.canouil.dev/quarto-completions/install.ps1 | iex"
+```
+
+Then type `quarto ren` and press Tab.
+
+## Codespaces
+
+Open a ready-to-render environment with Quarto, R, Python and Julia in your browser:
+
+[Open in GitHub Codespaces](https://codespaces.new/mcanouil/quarto-codespaces?quickstart=1&devcontainer_path=.devcontainer%2Fdevcontainer.json){.btn .btn-outline-primary .btn-sm}
+
+The same image works locally as a Dev Container:
+
+```bash
+docker pull ghcr.io/mcanouil/quarto-codespaces:latest
+```
+
+## Lua Modules
+
+Copy a module such as `string.lua` into `_vendor/quarto-lua-modules/` in your extension, then load it from a filter:
+
+```lua
+local str = require(quarto.utils.resolve_path("_vendor/quarto-lua-modules/string.lua"):gsub("%.lua$", ""))
+print(str.escape_html("Hello <World>"))
+```
+
+The [vendoring guide](https://m.canouil.dev/quarto-lua-modules/vendoring.html) explains how to keep the copies up to date.
+
+:::
 
 Atelier, Extension Test and Workflows belong here too, but they are not out yet, so they are in the next section.
 
