@@ -48,7 +48,7 @@ fig = json.loads((data / "figures.json").read_text(encoding="utf-8"))
 
 types = fig["types"]
 creators = fig["creators"]
-creator_names = [c["name"] for c in creators]
+creator_names = [f"[{c['name']}](https://github.com/{c['login']})" for c in creators]
 top_names = f"{', '.join(creator_names[:-1])} and {creator_names[-1]}"
 share = round(100 * fig["active"] / fig["total"])
 ```
@@ -72,7 +72,11 @@ Shortcodes come next with `{python} types["shortcode"]`, then Reveal.js plugins 
 
 The total went up every year, and the figure adds up the extensions by the year their repository was created.
 
-Three creators stand out by the number of extensions they keep active: `{python} top_names`.
+```{python}
+#| output: asis
+print(f"Three creators stand out by the number of extensions they keep active: {top_names}.")
+```
+
 The ranking counts active extensions first, then total extensions.
 
 These are the ten most starred extensions among the active ones.
@@ -87,7 +91,8 @@ for ext in fig["top_extensions"]:
     owner = ext["owner"]
     label = names.get(owner.lower(), owner)
     team = " (maintained by the Quarto team)" if ext["maintained_by_quarto_team"] else ""
-    rows.append(f"| [{ext['name']}]({ext['url']}) | {label}{team} | {ext['stargazerCount']:,} |")
+    creator = f"[{label}](https://github.com/{owner})"
+    rows.append(f"| [{ext['name']}]({ext['url']}) | {creator}{team} | {ext['stargazerCount']:,} |")
 print("\n".join(rows))
 ```
 
