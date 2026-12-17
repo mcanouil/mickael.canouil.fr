@@ -71,7 +71,10 @@ let timers = [], raf = 0, t0 = 0, particles = [], figures = null, years = [], na
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const H = (h) => { const d = document.createElement("div"); d.innerHTML = h.trim(); return d.firstChild; };
 const add = (h) => L.appendChild(H(h));
-const at = (s, f) => timers.push(setTimeout(f, s * 1000));
+// PACE stretches every cue of the timeline: 1 is the original 28 s cut.
+const PACE = 1.5;
+window.__clipPace = PACE;
+const at = (s, f) => timers.push(setTimeout(f, s * 1000 * PACE));
 const on = (e) => requestAnimationFrame(() => e.classList.add("on"));
 const off = (e) => e.classList.remove("on");
 const thousands = (n) => (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
@@ -205,7 +208,7 @@ function growth() {
   };
   const seedIcon = add('<img src="' + ICON + '" alt="" style="position:absolute;left:50%;top:52.2%;width:5.5cqw;transform:translate(-50%,-50%);opacity:0;transition:opacity .6s;filter:drop-shadow(0 0 1.6cqw rgba(116,170,219,.9))">');
   at(3, () => { on(cv2); drawTo(0); on(seedIcon); }); at(13, () => off(seedIcon));
-  years.forEach((y, i) => at(3 + i * 2, () => animTo(i, i + 1, 1400)));
+  years.forEach((y, i) => at(3 + i * 2, () => animTo(i, i + 1, 1400 * PACE)));
   at(13, () => off(cv2));
   years.forEach((y, i) => {
     at(3 + i * 2, () => {

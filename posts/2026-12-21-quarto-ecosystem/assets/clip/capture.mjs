@@ -36,14 +36,15 @@ const created = Date.now();
 await page.goto(url);
 await page.waitForFunction(() => window.__clipReady === true);
 const started = await page.evaluate(() => window.__clipStartedAt);
-await page.waitForTimeout(26900 - (Date.now() - started));
+const pace = await page.evaluate(() => window.__clipPace ?? 1);
+await page.waitForTimeout(26900 * pace - (Date.now() - started));
 await page.screenshot({ path: join(post, "featured.png") });
-await page.waitForFunction(() => window.__clipDone === true, null, { timeout: 10000 });
+await page.waitForFunction(() => window.__clipDone === true, null, { timeout: 20000 });
 await context.close();
 await browser.close();
 server.close();
 
 const webm = join(dir, (await readdir(dir)).find((f) => f.endsWith(".webm")));
 const offset = Math.max(0, (started - created) / 1000 - 0.1);
-execFileSync("ffmpeg", ["-y", "-v", "error", "-ss", offset.toFixed(3), "-i", webm, "-t", "28.2", "-an", "-vf", "fps=30,scale=1920:1080", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(here, "quarto-ecosystem.mp4")]);
+execFileSync("ffmpeg", ["-y", "-v", "error", "-ss", offset.toFixed(3), "-i", webm, "-t", (28.2 * pace).toFixed(2), "-an", "-vf", "fps=30,scale=1920:1080", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(here, "quarto-ecosystem.mp4")]);
 await rm(dir, { recursive: true });
