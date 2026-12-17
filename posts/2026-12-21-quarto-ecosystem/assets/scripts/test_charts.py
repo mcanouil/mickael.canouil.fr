@@ -54,3 +54,13 @@ def test_text_is_escaped() -> None:
     svg = charts.types_chart({"<b>": 1})
     assert "<b>" not in svg
     assert "&lt;b&gt;" in svg
+
+
+def test_growth_points_clear_of_y_tick_labels() -> None:
+    """Keep the first point and its label away from the y tick labels."""
+    svg = charts.growth_chart(GROWTH)
+    tick_x = max(float(x) for x in re.findall(r'class="tick" x="([\d.]+)"', svg))
+    first_x = float(re.search(r'<circle cx="([\d.]+)"', svg).group(1))
+    assert first_x > tick_x + 20
+    last_x = float(re.findall(r'<circle cx="([\d.]+)"', svg)[-1])
+    assert last_x < charts.WIDTH - 20

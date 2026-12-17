@@ -92,10 +92,10 @@ def growth_chart(growth: list[ecosystem.Year]) -> str:
     maximum = max(year.total for year in growth)
     plot_h = height - top - bottom
     plot_w = WIDTH - left - right
-    step = plot_w / max(len(growth) - 1, 1)
+    step = plot_w / len(growth)
 
     def x(index: int) -> float:
-        return left + index * step
+        return left + (index + 0.5) * step
 
     def y(value: int) -> float:
         return top + plot_h * (1 - value / maximum)
