@@ -252,6 +252,8 @@ async function init() {
   });
   await Promise.all([...new Set(years.flatMap((y) => y.top.map((e) => "showcase/" + e.nameWithOwner.replace("/", "-") + ".png")))].map((src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = src; })));
   document.getElementById("replay").addEventListener("click", play);
+  // The capture renders at the device pixel ratio, so the canvas follows it.
+  if (CAPTURE) { cv.width = Math.round(innerWidth * devicePixelRatio); cv.height = Math.round(innerHeight * devicePixelRatio); }
   draw(); play();
   window.__clipReady = true;
 }

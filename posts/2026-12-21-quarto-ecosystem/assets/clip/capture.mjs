@@ -1,18 +1,22 @@
-// Records ad.html to quarto-ecosystem.mp4 and writes the poster frame.
-// shashin caps a video at 15 s and 2 MB, so this clip uses Playwright and ffmpeg directly.
+// Renders ad.html frame by frame to quarto-ecosystem.mp4 and writes the poster frame.
+// A virtual clock drives the page: timers, requestAnimationFrame and CSS transitions
+// all advance by exactly one frame between two screenshots, so no frame is dropped.
 // Set PLAYWRIGHT_CORE to the entry file of playwright-core when it is not resolvable from here.
 // Set CHROME_PATH to a Chromium-based browser.
 import { createServer } from "node:http";
-import { readFile, mkdtemp, readdir, rename, rm } from "node:fs/promises";
-import { execFileSync } from "node:child_process";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
 import { extname, join, dirname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+
+const FPS = 60;
+const WIDTH = 2560;
+const HEIGHT = 1440;
+const SCALE = WIDTH / 1920;
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE ?? "playwright-core");
 const here = dirname(fileURLToPath(import.meta.url));
 const root = normalize(join(here, ".."));
-const post = normalize(join(here, "..", ".."));
 const types = { ".html": "text/html", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
 const server = createServer(async (req, res) => {
   try {
@@ -28,23 +32,70 @@ const server = createServer(async (req, res) => {
 await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
 const url = `http://127.0.0.1:${server.address().port}/clip/ad.html?capture`;
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ["--autoplay-policy=no-user-gesture-required"] });
-const dir = await mkdtemp(join(tmpdir(), "clip-"));
-const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir, size: { width: 1920, height: 1080 } } });
-const page = await context.newPage();
-const created = Date.now();
+// Replaces the page clock before any page script runs.
+function virtualClock() {
+  let now = 0;
+  const epoch = Date.now();
+  let nextId = 1;
+  const timers = new Map();
+  let frames = [];
+  const births = new WeakMap();
+  performance.now = () => now;
+  Date.now = () => epoch + now;
+  window.setTimeout = (fn, ms = 0, ...args) => { const id = nextId++; timers.set(id, { at: now + Math.max(0, ms), fn: () => fn(...args) }); return id; };
+  window.clearTimeout = (id) => timers.delete(id);
+  window.requestAnimationFrame = (fn) => { const id = nextId++; frames.push({ id, fn }); return id; };
+  window.cancelAnimationFrame = (id) => { frames = frames.filter((f) => f.id !== id); };
+  // CSS transitions are Web Animations: hold each one and set its time from the virtual clock.
+  const syncAnimations = () => {
+    for (const a of document.getAnimations()) {
+      if (!births.has(a)) { births.set(a, now); a.pause(); }
+      a.currentTime = now - births.get(a);
+    }
+  };
+  window.__advance = (ms) => {
+    const end = now + ms;
+    for (;;) {
+      const due = [...timers.entries()].filter(([, t]) => t.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+      if (!due) break;
+      timers.delete(due[0]);
+      now = Math.max(now, due[1].at);
+      due[1].fn();
+      syncAnimations();
+    }
+    now = end;
+    const run = frames;
+    frames = [];
+    run.forEach((f) => f.fn(now));
+    syncAnimations();
+    return now;
+  };
+}
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });
+await page.addInitScript(virtualClock);
 await page.goto(url);
-await page.waitForFunction(() => window.__clipReady === true);
-const started = await page.evaluate(() => window.__clipStartedAt);
+// Poll from Node: waitForFunction relies on page timers, which the virtual clock replaces.
+for (let tries = 0; !(await page.evaluate(() => window.__clipReady === true)); tries++) {
+  if (tries > 300) throw new Error("ad.html did not set window.__clipReady within 30 s");
+  await new Promise((ok) => setTimeout(ok, 100));
+}
 const pace = await page.evaluate(() => window.__clipPace ?? 1);
-await page.waitForTimeout(26900 * pace - (Date.now() - started));
-await page.screenshot({ path: join(here, "poster.png") });
-await page.waitForFunction(() => window.__clipDone === true, null, { timeout: 20000 });
-await context.close();
+const total = Math.round(28.2 * pace * FPS);
+const posterFrame = Math.round(26.9 * pace * FPS);
+
+const ffmpeg = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(here, "quarto-ecosystem.mp4")], { stdio: ["pipe", "inherit", "inherit"] });
+const done = new Promise((ok, fail) => ffmpeg.on("close", (code) => (code === 0 ? ok() : fail(new Error(`ffmpeg exited with ${code}`)))));
+
+for (let f = 0; f < total; f++) {
+  if (f > 0) await page.evaluate((ms) => window.__advance(ms), 1000 / FPS);
+  const shot = await page.screenshot({ type: "png" });
+  if (!ffmpeg.stdin.write(shot)) await new Promise((ok) => ffmpeg.stdin.once("drain", ok));
+  if (f === posterFrame) await page.screenshot({ path: join(here, "poster.png"), scale: "css" });
+  if (f % (FPS * 5) === 0) console.log(`frame ${f} of ${total}`);
+}
+ffmpeg.stdin.end();
+await done;
 await browser.close();
 server.close();
-
-const webm = join(dir, (await readdir(dir)).find((f) => f.endsWith(".webm")));
-const offset = Math.max(0, (started - created) / 1000 - 0.1);
-execFileSync("ffmpeg", ["-y", "-v", "error", "-ss", offset.toFixed(3), "-i", webm, "-t", (28.2 * pace).toFixed(2), "-an", "-vf", "fps=30,scale=1920:1080", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(here, "quarto-ecosystem.mp4")]);
-await rm(dir, { recursive: true });
