@@ -7,7 +7,94 @@ date: "2026-12-21"
 categories: [quarto, extensions]
 engine: jupyter
 jupyter: python3
+execute:
+  echo: false
 image: featured.png
 image-alt: |
   Placeholder for the featured image of the post on the Quarto ecosystem.
 ---
+
+```{python}
+#| include: false
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path("assets/scripts").resolve()))
+
+import charts
+import ecosystem
+
+data = Path("assets/data")
+exts = ecosystem.load(data / "extensions-2026-12-17.json")
+names = json.loads((data / "creators-2026-12-17.json").read_text(encoding="utf-8"))
+ecosystem.write_figures(exts, names, data / "figures.json")
+fig = json.loads((data / "figures.json").read_text(encoding="utf-8"))
+
+types = fig["types"]
+creators = fig["creators"]
+creator_names = [c["name"] for c in creators]
+top_names = f"{', '.join(creator_names[:-1])} and {creator_names[-1]}"
+share = round(100 * fig["active"] / fig["total"])
+growth = ecosystem.growth(exts)
+```
+
+## The Extensions Meadow
+
+The directory lists `{python} fig["total"]` extensions at the time of writing.
+`{python} fig["active"]` of them, about `{python} share`%, had a push in the last twelve months.
+Most of the meadow is in flower.
+
+An extension can contribute more than one type, and I count it once for each type.
+That is why the types below add up to `{python} sum(types.values())`, which is more than `{python} fig["total"]`.
+Filters are the largest group at `{python} types["filter"]`, followed by formats at `{python} types["format"]`.
+Shortcodes come next with `{python} types["shortcode"]`, then Reveal.js plugins with `{python} types["revealjs-plugin"]`.
+
+```{python}
+#| output: asis
+print(charts.types_chart(types))
+```
+
+The total went up every year.
+The line below adds up the extensions by the year their repository was created.
+
+```{python}
+#| output: asis
+print(charts.growth_chart(growth))
+```
+
+Three creators stand out by the number of extensions they keep active: `{python} top_names`.
+The ranking counts active extensions first, then total extensions.
+
+```{python}
+#| output: asis
+rows = [
+    "| Creator | Active | Total |",
+    "| --- | ---: | ---: |",
+    *(f"| {c['name']} | {c['active']} | {c['total']} |" for c in creators),
+]
+print("\n".join(rows))
+```
+
+These are the ten most starred extensions among the active ones.
+
+```{python}
+#| output: asis
+rows = [
+    "| Extension | Creator | Stars |",
+    "| --- | --- | ---: |",
+]
+for ext in fig["top_extensions"]:
+    owner = ext["owner"]
+    label = names.get(owner.lower(), owner)
+    team = " (maintained by the Quarto team)" if ext["maintained_by_quarto_team"] else ""
+    rows.append(f"| [{ext['name']}]({ext['url']}) | {label}{team} | {ext['stargazerCount']:,} |")
+print("\n".join(rows))
+```
+
+### How I Counted
+
+I took the figures from the extensions directory on `{python} fig["reference_date"]`.
+An extension is active when it had a push on or after the same day one year earlier.
+This is a rough measure, because a push from a bot counts like any other push.
+`coatless` and `coatless-quarto` are one creator in these figures.
