@@ -21,7 +21,7 @@
   }
 
   scene.querySelectorAll("#ls-hits a").forEach((a) => {
-    const vis = document.getElementById(a.dataset.vis);
+    const vis = a.dataset.vis.split(" ").map((id) => document.getElementById(id));
     const show = () => {
       card.kind.textContent = a.dataset.kind;
       card.title.textContent = a.dataset.name;
@@ -29,9 +29,9 @@
       card.text.textContent = a.dataset.text;
       card.link.href = a.getAttribute("href");
       card.link.textContent = a.getAttribute("href").replace(/^https?:\/\//, "").replace(/\/$/, "");
-      vis.classList.add("lit");
+      vis.forEach((v) => v.classList.add("lit"));
     };
-    const hide = () => vis.classList.remove("lit");
+    const hide = () => vis.forEach((v) => v.classList.remove("lit"));
     a.addEventListener("mouseenter", show);
     a.addEventListener("focus", show);
     a.addEventListener("mouseleave", hide);

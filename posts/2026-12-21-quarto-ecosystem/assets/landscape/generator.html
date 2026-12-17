@@ -144,15 +144,30 @@
     }
   }
   function bark(g, x1, y1, x2, y2, w1, w2, bend) { taper(g, x1, y1, x2, y2, w1, w2, "url(#ls-bark)", bend); }
+  // A limb follows a quadratic curve from p0 (inside the trunk) through c to p1, narrows from w0 to w1, and ends round.
+  function limb(g, p0, c, p1, w0, w1) {
+    const n = 32, left = [], right = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, u = 1 - t;
+      const x = u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], y = u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1];
+      const dx = 2 * u * (c[0] - p0[0]) + 2 * t * (p1[0] - c[0]), dy = 2 * u * (c[1] - p0[1]) + 2 * t * (p1[1] - c[1]), len = Math.hypot(dx, dy) || 1;
+      const w = w0 + (w1 - w0) * Math.pow(t, .7), nx = -dy / len * w, ny = dx / len * w;
+      left.push(`${f1(x + nx)} ${f1(y + ny)}`); right.unshift(`${f1(x - nx)} ${f1(y - ny)}`);
+    }
+    el("path", { d: `M${left.join(" L ")} A ${f1(w1)} ${f1(w1)} 0 0 1 ${right.join(" L ")} Z`, fill: "url(#ls-bark)" }, g);
+  }
   const OAK = ["#3f7a35", "#4f8f3e", "#5f9c44", "#6fab4e", "#88bb5e", "#467f37"], CHERRY = ["#f5bfd0", "#f2a6bd", "#fbd7e2", "#ec8fae", "#fff2f6"];
 
   const OX = -80, QX = -130;
   const oak = item("tree", { name: "Quarto", kind: "The great oak", metaphor: "Rooted in Pandoc, everything else grows around it.", text: "quarto-cli: the open-source scientific and technical publishing system built on Pandoc.", url: "https://github.com/quarto-dev/quarto-cli" }, OX);
   const oroots = el("g", { transform: `translate(${OX} 0)` }, ug); [-2.35, -1.95, -1.57, -1.2, -.8].forEach(a => root(oroots, 800, 632, -a, rr(70, 95), 13, 5));
   const wood = el("g", {}, oak.vis);
-  el("path", { d: "M758 636 Q 776 610 778 560 L 784 430 L 816 430 L 822 560 Q 824 610 844 636 Z", fill: "url(#ls-bark)" }, wood);
-  for (let i = 0; i < 14; i++) { const x = rr(782, 818); el("path", { d: `M${f1(x)} 632 Q ${f1(x + rr(-4, 4))} 530 ${f1(x + rr(-3, 3))} 436`, stroke: "#2a1b10", "stroke-width": rr(.6, 1.4).toFixed(1), fill: "none", opacity: .55 }, wood); }
-  [[690, 250, 16, -20], [910, 250, 16, 20], [800, 170, 18, 0], [640, 330, 12, -10], [960, 330, 12, 10], [740, 200, 11, -8], [870, 190, 11, 8]].forEach(([x, y, w, b]) => bark(wood, 800, 440, x, y, w, w * .35, b));
+  // The trunk is its own lit group, moved above the editor limbs below so it covers their bases.
+  const trunk = el("g", { class: "ls-vis", id: oak.vis.id + "-trunk", transform: `translate(${OX} 0)` }, LY("tree"));
+  oak.a.setAttribute("data-vis", `${oak.vis.id} ${trunk.id}`);
+  el("path", { d: "M758 636 Q 776 612 779 560 Q 782 470 789 405 L 811 405 Q 818 470 821 560 Q 824 612 844 636 Z", fill: "url(#ls-bark)" }, trunk);
+  for (let i = 0; i < 14; i++) { const x = rr(782, 818); el("path", { d: `M${f1(x)} 632 Q ${f1(x + rr(-4, 4))} 530 ${f1(800 + (x + rr(-3, 3) - 800) * .6)} 412`, stroke: "#2a1b10", "stroke-width": rr(.6, 1.4).toFixed(1), fill: "none", opacity: .55 }, trunk); }
+  [[690, 250, 16], [910, 250, 16], [800, 170, 18], [640, 330, 12], [960, 330, 12], [740, 200, 11], [870, 190, 11]].forEach(([x, y, w]) => limb(wood, [800, 470], [800 + (x - 800) * .2, 390], [x, y], w, w * .35));
   const canopy = el("g", { class: "sway" }, oak.vis);
   [[800, 210, 105], [690, 260, 90], [910, 260, 90], [630, 340, 72], [970, 340, 72], [760, 340, 80], [850, 345, 80], [800, 125, 75], [715, 170, 70], [885, 170, 70]].forEach(([x, y, r]) => clump(canopy, x, y, r, OAK));
   oak.hit("ellipse", { cx: 800, cy: 250, rx: 210, ry: 190 }); oak.hit("rect", { x: 770, y: 430, width: 60, height: 200 }); oak.pill("Quarto", 800, 90, "", ICON);
@@ -164,9 +179,11 @@
     { from: [788, 570], to: [610, 520], r: 38, name: "R", text: "The R interface to the Quarto CLI.", url: "https://github.com/quarto-dev/quarto-r", kind: "Branch · language", pl: [560, 575] }
   ];
   limbs.forEach(b => { const it = item("tree", Object.assign({ kind: "Branch · editor", metaphor: "Where people reach Quarto from day to day." }, b), OX);
-    bark(it.vis, b.from[0], b.from[1], b.to[0], b.to[1], 8, 3.5, b.to[0] < 800 ? -12 : 12);
+    const dir = Math.sign(b.to[0] - 800);
+    limb(it.vis, [800, b.from[1] + 30], [800 + dir * 42, b.from[1] - 8], b.to, 12, 3.5);
     const lg = el("g", { class: "sway" }, it.vis); clump(lg, b.to[0], b.to[1] - 6, b.r, OAK);
     it.hit("circle", { cx: b.to[0], cy: b.to[1], r: b.r }); it.pill(b.name, b.pl[0], b.pl[1]); });
+  LY("tree").appendChild(trunk);
 
   const owl = item("tree", { name: "Quarto Wizard", kind: "Perched on VS Code · Positron", metaphor: "The wise owl that knows every plant in the meadow.", text: "Find, install and update extensions from inside VS Code or Positron.", url: "https://github.com/mcanouil/quarto-wizard" }, OX);
   const og = el("g", { transform: "translate(668 452) scale(1.25)", filter: "url(#ls-shadow)" }, owl.vis);
@@ -180,14 +197,14 @@
 
   const q2 = item("tree", { name: "Quarto 2", kind: "The young tree", metaphor: "Growing beside Quarto, from the same rock.", text: "Quarto 2: a faster, more collaborative new version, written in Rust.", url: "https://github.com/quarto-dev/q2" }, QX);
   const q2roots = el("g", { transform: `translate(${QX} 0)` }, ug); [-1.95, -1.57, -1.2].forEach(a => root(q2roots, 1240, 632, -a, 45, 5, 3));
-  el("path", { d: "M1232 636 Q 1236 600 1237 540 L 1243 540 Q 1244 600 1248 636 Z", fill: "url(#ls-bark)" }, q2.vis);
-  [[1195, 480, 5, -6], [1285, 480, 5, 6], [1240, 450, 5, 0]].forEach(([x, y, w, b]) => bark(q2.vis, 1240, 545, x, y, w, 1.6, b));
+  [[1195, 480], [1285, 480], [1240, 450]].forEach(([x, y]) => limb(q2.vis, [1240, 565], [1240 + (x - 1240) * .2, 515], [x, y], 5, 1.6));
+  el("path", { d: "M1232 636 Q 1236 600 1237.5 545 Q 1238 525 1239 515 L 1241 515 Q 1242 525 1242.5 545 Q 1244 600 1248 636 Z", fill: "url(#ls-bark)" }, q2.vis);
   const cg = el("g", { class: "sway" }, q2.vis); [[1240, 470, 52], [1190, 495, 40], [1290, 495, 40], [1240, 430, 38]].forEach(([x, y, r]) => clump(cg, x, y, r, CHERRY, .16));
   for (let i = 0; i < 26; i++) el("use", { href: "#ls-leaf", transform: `translate(${f1(rr(1150, 1340))} ${f1(rr(610, 640))}) rotate(${f1(rr(0, 360))}) scale(.8)`, fill: pick(CHERRY) }, q2.vis);
   // The nest has its own hover area, so the cherry's area has a hole around it (even-odd fill).
-  const NX = 1268, NY = 486, NR = 26;
+  const NX = 1266, NY = 420, NR = 26;
   const ell = (cx, cy, rx, ry) => `M${cx - rx} ${cy} a ${rx} ${ry} 0 1 0 ${2 * rx} 0 a ${rx} ${ry} 0 1 0 ${-2 * rx} 0 Z`;
-  q2.hit("path", { d: ell(1240, 520, 110, 125) + " " + ell(NX, NY, NR + 2, NR + 2), "fill-rule": "evenodd" }); q2.pill("Quarto 2", 1240, 360);
+  q2.hit("path", { d: ell(1240, 505, 110, 140) + " " + ell(NX, NY - 2, NR + 5, NR + 5), "fill-rule": "evenodd" }); q2.pill("Quarto 2", 1232, 336);
 
   const hub = item("tree", { name: "Quarto Hub", kind: "The nest · collaboration", metaphor: "Several birds share one nest: several people work in one document.", text: "An experimental Quarto editor in the browser, built on Quarto 2: it renders while you type, with shared links, comments and agents editing the same files.", url: "https://quarto-dev.github.io/quarto-hub/" }, QX);
   const ng = el("g", { filter: "url(#ls-shadow)" }, hub.vis);
@@ -200,6 +217,13 @@
   });
   el("path", { d: `M${NX - 22} ${NY - 4} Q ${NX + 3} ${NY + 16} ${NX + 26} ${NY - 4} Q ${NX + 3} ${NY + 2} ${NX - 22} ${NY - 4} Z`, fill: "#7a5434" }, ng);
   for (let i = 0; i < 16; i++) { const x = NX + rr(-22, 22), y = NY + rr(-4, 6); el("path", { d: `M${f1(x - 7)} ${f1(y + rr(-2, 2))} L ${f1(x + 7)} ${f1(y + rr(-2, 2))}`, stroke: pick(["#5a3c22", "#9a7148", "#6b4a2e"]), "stroke-width": 1.2, "stroke-linecap": "round" }, ng); }
+  // Music notes rise from the singing birds, one after another.
+  const single = "M0 0 a 3.2 2.4 -20 1 0 0.01 0 Z M2.9 -1 v -11 q 1 4 5 6 q -3 -1 -5 -2.6 Z";
+  const pair = "M0 0 a 3.2 2.4 -20 1 0 0.01 0 Z M9 -2 a 3.2 2.4 -20 1 0 0.01 0 Z M2.9 -1 v -11 L 11.9 -14 v 11 h -1.2 v -8.6 L 4.1 -9.2 V -1 Z";
+  [[-16, -14, single, 0], [6, -20, pair, 1.1], [20, -12, single, 2.2], [-4, -18, pair, 3.3]].forEach(([dx, dy, d, delay]) => {
+    const ng2 = el("g", { transform: `translate(${NX + dx} ${NY + dy})` }, hub.vis);
+    el("path", { d, fill: "#3b3f63", class: "note", style: `animation-delay:${-delay}s` }, ng2);
+  });
   hub.hit("circle", { cx: NX, cy: NY - 2, r: NR }); hub.pill("Quarto Hub", NX, NY + 44);
 
   const hive = item("tree", { name: "Posit Skills", kind: "The hive · AI skills", metaphor: "Bees carry know-how from flower to flower.", text: "Agent skills from Posit that teach AI assistants to write Quarto well.", url: "https://github.com/posit-dev/skills" }, OX);
