@@ -10,6 +10,8 @@ jupyter: python3
 execute:
   echo: false
 image: featured.png
+resources:
+  - assets/landscape/quarto-icon.svg
 extensions:
   typst-render:
     output-directory: ./assets/typst-render
@@ -53,9 +55,64 @@ top_names = f"{', '.join(creator_names[:-1])} and {creator_names[-1]}"
 share = round(100 * fig["active"] / fig["total"])
 ```
 
+## Reading the Landscape
+
+Hover over or focus any part of the picture to read what it stands for, and follow its link.
+
+```{python}
+#| output: asis
+#| column: screen-inset
+import xml.etree.ElementTree as ET
+
+landscape = Path("assets/landscape")
+scene_svg = (landscape / "landscape.svg").read_text(encoding="utf-8")
+scene_css = (landscape / "landscape.css").read_text(encoding="utf-8")
+scene_js = (landscape / "runtime.js").read_text(encoding="utf-8")
+
+print("```{=html}")
+print(f"<style>{scene_css}</style>")
+print('<div class="landscape names">')
+print('<div class="ls-stage">')
+print(scene_svg.strip())
+print(
+    '<div class="ls-controls">'
+    '<button type="button" id="ls-still" aria-pressed="false">Pause motion</button>'
+    '<button type="button" id="ls-names" aria-pressed="true">Show all labels</button>'
+    "</div>"
+)
+print("</div>")
+print(
+    '<div class="ls-card">'
+    '<div class="ls-kind">Start here</div>'
+    '<p class="ls-title">The Quarto ecosystem</p>'
+    '<div class="ls-metaphor">Read the landscape from the rock up.</div>'
+    '<p class="ls-text">Hover over or focus anything that grows, flies or connects.'
+    " Each one links to its home.</p>"
+    '<a class="ls-link" href="https://quarto.org">quarto.org</a>'
+    '<label><input type="checkbox" id="ls-names-box" checked> Show all labels</label>'
+    "</div>"
+)
+print("</div>")
+print(f"<script>{scene_js}</script>")
+print("```")
+```
+
+```{python}
+#| output: asis
+svg_ns = "{http://www.w3.org/2000/svg}"
+hits = ET.fromstring(scene_svg).find(f".//{svg_ns}g[@id='ls-hits']")
+print('::: {.callout-note collapse="true"}\n')
+print("## The Landscape as a List\n")
+for a in hits.findall(f"{svg_ns}a"):
+    href = a.get("href")
+    label = href.removeprefix("https://").removesuffix("/")
+    print(f"- **{a.get('data-name')}** ({a.get('data-kind')}): {a.get('data-text')} [{label}]({href}).")
+print("\n:::")
+```
+
 ## The Extensions Meadow
 
-The directory lists `{python} fig["total"]` extensions at the time of writing.
+The directory lists `{python} fig["total"]` extensions at the time of writing.[^counting]
 `{python} fig["active"]` of them, about `{python} share`%, had a push in the last twelve months.
 Most of the meadow is in flower.
 
@@ -96,9 +153,6 @@ for ext in fig["top_extensions"]:
 print("\n".join(rows))
 ```
 
-### How I Counted
-
-I took the figures from the extensions directory on `{python} fig["reference_date"]`.
-An extension is active when it had a push on or after the same day one year earlier.
-This is a rough measure, because a push from a bot counts like any other push.
-`coatless` and `coatless-quarto` are one creator in these figures.
+[^counting]: The figures come from the directory as it was on 17 December 2026.
+    An extension is active when it had a push in the twelve months before that day, which is a rough measure, as a push from a bot counts too.
+    `coatless` and `coatless-quarto` count as one creator.
