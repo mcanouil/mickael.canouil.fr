@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quarto ecosystem landscape generator</title>
+<link rel="stylesheet" href="landscape.css">
+</head>
+<body>
+<!-- build-landscape.mjs serves the post folder, opens this page, waits for body[data-ready], then saves #ls-svg as landscape.svg. -->
+<div class="landscape names">
+<div class="ls-stage">
+<svg id="ls-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="group" aria-label="The Quarto ecosystem drawn as a landscape">
+  <defs>
+    <linearGradient id="ls-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8fcb"/><stop offset=".5" stop-color="#9cc6e8"/><stop offset="1" stop-color="#e9efdc"/></linearGradient>
+    <radialGradient id="ls-sunglow" cx="8%" cy="8%" r="55%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".12" stop-color="#fff2bf" stop-opacity=".8"/><stop offset=".4" stop-color="#ffe9a8" stop-opacity=".18"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ls-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9efdc" stop-opacity="0"/><stop offset="1" stop-color="#e9efdc" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="ls-hill-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9db8b4"/><stop offset="1" stop-color="#b9cdbd"/></linearGradient>
+    <linearGradient id="ls-hill-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb179"/><stop offset="1" stop-color="#a7c38a"/></linearGradient>
+    <linearGradient id="ls-field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93bd67"/><stop offset="1" stop-color="#6d9a47"/></linearGradient>
+    <linearGradient id="ls-topsoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2014"/><stop offset="1" stop-color="#3f2c1b"/></linearGradient>
+    <linearGradient id="ls-subsoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3f27"/><stop offset="1" stop-color="#7a5a3a"/></linearGradient>
+    <linearGradient id="ls-rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c727c"/><stop offset="1" stop-color="#454a53"/></linearGradient>
+    <linearGradient id="ls-bark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5e4128"/><stop offset=".35" stop-color="#7d5a3a"/><stop offset=".7" stop-color="#4a321f"/><stop offset="1" stop-color="#2f2014"/></linearGradient>
+    <radialGradient id="ls-stone" cx="35%" cy="30%"><stop offset="0" stop-color="#b9b2a6"/><stop offset="1" stop-color="#6f675c"/></radialGradient>
+    <radialGradient id="ls-cloudshade" cx="45%" cy="25%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef3f7"/><stop offset="1" stop-color="#c3d0dc"/></radialGradient>
+    <filter id="ls-clouds" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0025 .009" numOctaves="6" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.4 1.3"/></filter>
+    <filter id="ls-grain"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 -.1"/></filter>
+    <filter id="ls-rocktex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".008 .045" numOctaves="6" seed="11" result="n"/><feDiffuseLighting in="n" surfaceScale="2.4" lighting-color="#d6dae0"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feComposite in2="SourceAlpha" operator="in"/></filter>
+    <filter id="ls-puff" x="-25%" y="-50%" width="150%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="5" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="34"/><feGaussianBlur stdDeviation="1.2"/></filter>
+    <filter id="ls-blur8"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="ls-blur3"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="ls-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="ls-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="3" dy="5" stdDeviation="4" flood-color="#1b2a12" flood-opacity=".3"/></filter>
+    <path id="ls-leaf" d="M0 0 C 2.2 -2.6 6 -2.8 8.4 0 C 6 2.8 2.2 2.6 0 0 Z"/>
+    <path id="ls-blade" d="M0 0 Q 1 -6 .4 -14 Q -.2 -6 -1.4 0 Z"/>
+  </defs>
+  <g id="ls-l-sky"></g><g id="ls-l-far"></g><g id="ls-l-under"></g><g id="ls-l-ground"></g><g id="ls-l-back"></g><g id="ls-l-tree"></g><g id="ls-l-front"></g><g id="ls-l-air"></g>
+  <g id="ls-hits"></g>
+</svg>
+</div>
+</div>
+
+<script>
+(async function () {
+  const fig = await (await fetch("../data/figures.json")).json();
+  const ns = "http://www.w3.org/2000/svg", $ = id => document.getElementById(id);
+  const el = (t, a = {}, p) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  let seed = 20261217; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
+  const shade = (h, k) => { const n = parseInt(h.slice(1), 16); return "rgb(" + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(",") + ")"; };
+  const f1 = v => v.toFixed(1);
+  const SUN = { x: -0.62, y: -0.78 };
+  const LY = id => $("ls-l-" + id), HITS = $("ls-hits");
+  const ICON = "assets/landscape/quarto-icon.svg";
+
+  // Each element is a visual group in its layer plus a link in #ls-hits that holds the fixed hover area and the label.
+  let count = 0;
+  function item(layer, d, dx = 0) {
+    const tf = dx ? { transform: `translate(${dx} 0)` } : {};
+    const id = "ls-vis-" + (count += 1);
+    const vis = el("g", Object.assign({ class: "ls-vis", id }, tf), LY(layer));
+    const a = el("a", Object.assign({
+      href: d.url, target: "_blank", rel: "noopener", "aria-label": `${d.name}. ${d.text}`,
+      "data-name": d.name, "data-kind": d.kind, "data-metaphor": d.metaphor, "data-text": d.text, "data-vis": id
+    }, tf), HITS);
+    return { vis, a, hit: (t, attrs) => el(t, Object.assign({ class: "ls-hit" }, attrs), a), pill: (s, x, y, cls = "", icon) => pill(a, s, x, y, cls, icon) };
+  }
+  function pill(p, s, x, y, cls, icon) {
+    const g = el("g", { class: ("ls-pill " + cls).trim() }, p);
+    const r = el("rect", { y: y - 14, height: 28, rx: 14 }, g);
+    const t = el("text", { x, y: y + 5.5, "text-anchor": "middle" }, g); t.textContent = s;
+    const tw = t.getComputedTextLength(), iw = icon ? 26 : 0, w = tw + iw + 24;
+    r.setAttribute("x", f1(x - w / 2)); r.setAttribute("width", f1(w));
+    if (icon) { t.setAttribute("x", f1(x + iw / 2)); el("image", { href: icon, x: f1(x - w / 2 + 10), y: y - 10, width: 20, height: 20 }, g); }
+  }
+
+  const sky = LY("sky");
+  el("rect", { width: 1600, height: 640, fill: "url(#ls-sky)" }, sky);
+  el("rect", { width: 1600, height: 420, filter: "url(#ls-clouds)", opacity: .7 }, sky);
+  el("rect", { width: 1600, height: 640, fill: "url(#ls-sunglow)" }, sky);
+  el("circle", { cx: 120, cy: 80, r: 34, fill: "#fffdf0", filter: "url(#ls-blur3)" }, sky);
+  const far = LY("far");
+  el("path", { d: "M0 560 Q 180 470 380 520 Q 560 455 760 510 Q 980 450 1180 500 Q 1400 440 1600 505 V 640 H 0 Z", fill: "url(#ls-hill-far)" }, far);
+  for (let i = 0; i < 120; i++) { const x = rr(0, 1600), y = 520 + rr(-30, 40) + Math.sin(x / 140) * 18, r = rr(4, 9); el("ellipse", { cx: f1(x), cy: f1(y), rx: f1(r * .8), ry: f1(r), fill: shade("#7f9e97", rr(.85, 1.05)), opacity: .8 }, far); }
+  el("path", { d: "M0 600 Q 220 548 460 580 Q 700 545 940 585 Q 1180 550 1400 580 Q 1500 570 1600 575 V 640 H 0 Z", fill: "url(#ls-hill-mid)" }, far);
+  for (let i = 0; i < 70; i++) { const x = rr(0, 1600), y = 585 + rr(-10, 20), r = rr(7, 14); el("ellipse", { cx: f1(x), cy: f1(y), rx: f1(r), ry: f1(r * 1.1), fill: shade("#5f8a4a", rr(.85, 1.1)), opacity: .9 }, far); }
+  el("rect", { y: 440, width: 1600, height: 200, fill: "url(#ls-haze)" }, far);
+
+  const ug = LY("under");
+  el("rect", { y: 625, width: 1600, height: 110, fill: "url(#ls-topsoil)" }, ug);
+  el("path", { d: "M0 712 Q 200 702 400 714 T 800 710 T 1200 716 T 1600 708 V 880 H 0 Z", fill: "url(#ls-subsoil)" }, ug);
+  el("rect", { y: 625, width: 1600, height: 260, filter: "url(#ls-grain)" }, ug);
+  for (let i = 0; i < 160; i++) { const x = rr(0, 1600), y = rr(700, 860), r = rr(2, 9); el("ellipse", { cx: f1(x), cy: f1(y), rx: f1(r * rr(1, 1.6)), ry: f1(r), fill: "url(#ls-stone)", opacity: rr(.55, .95).toFixed(2), transform: `rotate(${f1(rr(-30, 30))} ${f1(x)} ${f1(y)})` }, ug); }
+  for (let i = 0; i < 260; i++) { const x = rr(0, 1600), y = rr(640, 860); el("circle", { cx: f1(x), cy: f1(y), r: f1(rr(.6, 1.8)), fill: pick(["#a58a66", "#8c7152", "#c2ab88"]), opacity: .6 }, ug); }
+
+  const rock = item("under", { name: "Pandoc", kind: "Bedrock", metaphor: "The rock everything stands on.", text: "The universal document converter. Quarto builds on it to turn Markdown into HTML, PDF, Word, Typst, slides and more.", url: "https://pandoc.org" });
+  const rp = "M0 878 Q 130 860 290 872 Q 470 852 650 868 Q 830 858 1010 874 Q 1200 856 1380 870 Q 1500 862 1600 868 V 1000 H 0 Z";
+  el("path", { d: rp, fill: "url(#ls-rock)" }, rock.vis); el("path", { d: rp, fill: "#000", filter: "url(#ls-rocktex)", opacity: .55 }, rock.vis);
+  for (let i = 0; i < 7; i++) { const y = 900 + i * 14; el("path", { d: `M0 ${y} Q 400 ${f1(y - rr(4, 12))} 800 ${y} T 1600 ${y}`, fill: "none", stroke: "#2b2f36", "stroke-width": 1, opacity: .3 }, rock.vis); }
+  rock.hit("rect", { x: 0, y: 870, width: 1600, height: 130 }); rock.pill("Pandoc", 800, 950, "d");
+
+  function taper(g, x1, y1, x2, y2, w1, w2, fill, bend = 0) {
+    const a = Math.atan2(y2 - y1, x2 - x1), nx = Math.sin(a), ny = -Math.cos(a), mx = (x1 + x2) / 2 + nx * bend, my = (y1 + y2) / 2 + ny * bend, wm = (w1 + w2) / 2;
+    el("path", { d: `M${f1(x1 + nx * w1)} ${f1(y1 + ny * w1)} Q ${f1(mx + nx * wm)} ${f1(my + ny * wm)} ${f1(x2 + nx * w2)} ${f1(y2 + ny * w2)} L ${f1(x2 - nx * w2)} ${f1(y2 - ny * w2)} Q ${f1(mx - nx * wm)} ${f1(my - ny * wm)} ${f1(x1 - nx * w1)} ${f1(y1 - ny * w1)} Z`, fill }, g);
+  }
+  function root(g, x, y, ang, len, w, d) { const x2 = x + Math.cos(ang) * len, y2 = Math.min(872, y + Math.sin(ang) * len); taper(g, x, y, x2, y2, w, w * .6, "#24170d", rr(-8, 8)); if (d > 0) for (let i = 0; i < (d > 2 ? 2 : rnd() < .5 ? 2 : 1); i++) root(g, x2, y2, ang + rr(-.55, .55), len * rr(.65, .8), w * .6, d - 1); }
+
+  const hubs = [
+    { x: 330, y: 735, r: 10, name: "Extensions Updater", text: "A GitHub Action that keeps extensions up to date, like Dependabot. Watch the pulses: new versions travel through the network into every extension's roots.", url: "https://github.com/mcanouil/quarto-extensions-updater", metaphor: "The heart of the network: it sends new versions to every plant." },
+    { x: 560, y: 815, r: 7, name: "Extension Test", text: "Experimental: a work-in-progress testing framework for Quarto extensions.", url: "https://github.com/mcanouil/quarto-extension-test", metaphor: "A young strand, still growing: it checks that plants are healthy." },
+    { x: 200, y: 830, r: 7, name: "Lua Modules", text: "Shared Lua modules that extensions can vendor.", url: "https://github.com/mcanouil/quarto-lua-modules", metaphor: "Shared nutrients that many plants draw on." }
+  ];
+  const mycNet = el("g", { filter: "url(#ls-glow)", class: "ls-vis" }, ug);
+  function thread(g, x1, y1, x2, y2, w, op) { let d = `M${x1} ${y1}`; const n = 10; for (let i = 1; i <= n; i++) { const t = i / n; d += ` L ${f1(x1 + (x2 - x1) * t + (i < n ? rr(-10, 10) : 0))} ${f1(y1 + (y2 - y1) * t + (i < n ? rr(-7, 7) : 0))}`; }
+    return el("path", { d, fill: "none", stroke: "#f6ecc8", "stroke-width": w, opacity: op, "stroke-linejoin": "round" }, g); }
+  [[0, 1], [0, 2], [1, 2]].forEach(([a, b]) => { for (let k = 0; k < 3; k++) thread(mycNet, hubs[a].x, hubs[a].y, hubs[b].x, hubs[b].y, k ? .5 : 1.2, k ? .35 : .8); });
+  for (let i = 0; i < 60; i++) { const h = hubs[i % 3], a = rr(0, 6.28), l = rr(18, 55); thread(mycNet, h.x, h.y, h.x + Math.cos(a) * l, h.y + Math.sin(a) * l * .6, .35, .35); }
+  // runtime.js removes every .ls-pulse (and its animateMotion) for readers who ask for reduced motion.
+  const roots = [180, 230, 290, 420, 480, 540, 590, 640, 1300, 1350, 1400, 1470, 1520];
+  roots.forEach((x, i) => { const p = thread(mycNet, hubs[0].x, hubs[0].y, x, 646, .9, .55); p.id = "ls-supply" + i;
+    for (let k = 0; k < 2; k++) { const dot = el("circle", { r: 2.6, fill: "#fffbe6", class: "ls-pulse" }, mycNet);
+      const am = el("animateMotion", { dur: (x > 900 ? 6 : 3.4) + "s", repeatCount: "indefinite", begin: (-(k * 1.7 + i * .37)).toFixed(2) + "s" }, dot);
+      el("mpath", { href: "#ls-supply" + i }, am); } });
+  [200, 300, 470, 610].forEach(x => { thread(mycNet, hubs[2].x, hubs[2].y, x, 646, .45, .3); thread(mycNet, hubs[1].x, hubs[1].y, x + 20, 646, .45, .3); });
+  hubs.forEach(h => { const it = item("under", Object.assign({ kind: "Mycelium · tooling" }, h));
+    el("circle", { cx: h.x, cy: h.y, r: h.r * 2.4, fill: "#fff3c4", opacity: .18, filter: "url(#ls-blur3)" }, it.vis);
+    el("circle", { cx: h.x, cy: h.y, r: h.r, fill: "#fff6d6", filter: "url(#ls-glow)" }, it.vis);
+    it.hit("circle", { cx: h.x, cy: h.y, r: 30 }); it.pill(h.name, h.x, h.y + 36, "d"); });
+
+  const gr = LY("ground");
+  el("path", { d: "M0 628 Q 220 612 440 626 Q 700 612 960 628 Q 1240 614 1600 624 V 650 Q 1200 640 800 646 T 0 648 Z", fill: "url(#ls-field)" }, gr);
+  el("ellipse", { cx: 720, cy: 634, rx: 280, ry: 20, fill: "#1d2a12", opacity: .35, filter: "url(#ls-blur8)" }, gr);
+  el("ellipse", { cx: 1110, cy: 634, rx: 110, ry: 10, fill: "#1d2a12", opacity: .3, filter: "url(#ls-blur8)" }, gr);
+  const grass = (g, n, y0, y1, s0, s1) => { for (let i = 0; i < n; i++) { const x = rr(0, 1600), y = rr(y0, y1), s = rr(s0, s1);
+    el("use", { href: "#ls-blade", transform: `translate(${f1(x)} ${f1(y)}) rotate(${f1(rr(-14, 14))}) scale(${s.toFixed(2)} ${(s * rr(.8, 1.4)).toFixed(2)})`, fill: shade(pick(["#5d8f3e", "#6fa34b", "#4f7f33", "#86b45e", "#9cc46e"]), rr(.85, 1.1)) }, g); } };
+  grass(LY("back"), 2600, 618, 632, .7, 1.3);
+
+  function clump(g, cx, cy, r, palette, density = .13) {
+    el("ellipse", { cx, cy: f1(cy + r * .08), rx: f1(r * .9), ry: f1(r * .82), fill: shade(palette[0], .55), filter: "url(#ls-blur3)" }, g);
+    const n = Math.round(r * r * density);
+    for (let i = 0; i < n; i++) {
+      const a = rr(0, 6.283), d = Math.sqrt(rnd()) * r, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .9;
+      const dx = (x - cx) / r, dy = (y - cy) / r, light = .62 + .55 * Math.max(0, -(dx * SUN.x + dy * SUN.y)) * (d / r) + (dy < 0 ? .1 : -.12) + rr(-.08, .08);
+      el("use", { href: "#ls-leaf", transform: `translate(${f1(x)} ${f1(y)}) rotate(${f1(rr(0, 360))}) scale(${rr(.9, 1.35).toFixed(2)})`, fill: shade(pick(palette), light) }, g);
+    }
+  }
+  function bark(g, x1, y1, x2, y2, w1, w2, bend) { taper(g, x1, y1, x2, y2, w1, w2, "url(#ls-bark)", bend); }
+  const OAK = ["#3f7a35", "#4f8f3e", "#5f9c44", "#6fab4e", "#88bb5e", "#467f37"], CHERRY = ["#f5bfd0", "#f2a6bd", "#fbd7e2", "#ec8fae", "#fff2f6"];
+
+  const OX = -80, QX = -130;
+  const oak = item("tree", { name: "Quarto", kind: "The great oak", metaphor: "Rooted in Pandoc, everything else grows around it.", text: "quarto-cli: the open-source scientific and technical publishing system built on Pandoc.", url: "https://github.com/quarto-dev/quarto-cli" }, OX);
+  const oroots = el("g", { transform: `translate(${OX} 0)` }, ug); [-2.35, -1.95, -1.57, -1.2, -.8].forEach(a => root(oroots, 800, 632, -a, rr(70, 95), 13, 5));
+  const wood = el("g", {}, oak.vis);
+  el("path", { d: "M758 636 Q 776 610 778 560 L 784 430 L 816 430 L 822 560 Q 824 610 844 636 Z", fill: "url(#ls-bark)" }, wood);
+  for (let i = 0; i < 14; i++) { const x = rr(782, 818); el("path", { d: `M${f1(x)} 632 Q ${f1(x + rr(-4, 4))} 530 ${f1(x + rr(-3, 3))} 436`, stroke: "#2a1b10", "stroke-width": rr(.6, 1.4).toFixed(1), fill: "none", opacity: .55 }, wood); }
+  [[690, 250, 16, -20], [910, 250, 16, 20], [800, 170, 18, 0], [640, 330, 12, -10], [960, 330, 12, 10], [740, 200, 11, -8], [870, 190, 11, 8]].forEach(([x, y, w, b]) => bark(wood, 800, 440, x, y, w, w * .35, b));
+  const canopy = el("g", { class: "sway" }, oak.vis);
+  [[800, 210, 105], [690, 260, 90], [910, 260, 90], [630, 340, 72], [970, 340, 72], [760, 340, 80], [850, 345, 80], [800, 125, 75], [715, 170, 70], [885, 170, 70]].forEach(([x, y, r]) => clump(canopy, x, y, r, OAK));
+  oak.hit("ellipse", { cx: 800, cy: 250, rx: 210, ry: 190 }); oak.hit("rect", { x: 770, y: 430, width: 60, height: 200 }); oak.pill("Quarto", 800, 90, "", ICON);
+
+  const limbs = [
+    { from: [790, 520], to: [580, 430], r: 52, name: "VS Code · Positron", text: "The Quarto extension for VS Code and Positron: preview, completion, running cells.", url: "https://github.com/quarto-dev/quarto", pl: [560, 500] },
+    { from: [812, 470], to: [1030, 380], r: 52, name: "Neovim", text: "quarto-nvim: a Quarto mode for Neovim.", url: "https://github.com/quarto-dev/quarto-nvim", pl: [1050, 450] },
+    { from: [814, 545], to: [1010, 480], r: 42, name: "JupyterLab", text: "jupyterlab-quarto: render Quarto markdown in JupyterLab.", url: "https://github.com/quarto-dev/jupyterlab-quarto", pl: [1060, 520] },
+    { from: [788, 570], to: [610, 520], r: 38, name: "R", text: "The R interface to the Quarto CLI.", url: "https://github.com/quarto-dev/quarto-r", kind: "Branch · language", pl: [560, 575] }
+  ];
+  limbs.forEach(b => { const it = item("tree", Object.assign({ kind: "Branch · editor", metaphor: "Where people reach Quarto from day to day." }, b), OX);
+    bark(it.vis, b.from[0], b.from[1], b.to[0], b.to[1], 8, 3.5, b.to[0] < 800 ? -12 : 12);
+    const lg = el("g", { class: "sway" }, it.vis); clump(lg, b.to[0], b.to[1] - 6, b.r, OAK);
+    it.hit("circle", { cx: b.to[0], cy: b.to[1], r: b.r }); it.pill(b.name, b.pl[0], b.pl[1]); });
+
+  const owl = item("tree", { name: "Quarto Wizard", kind: "Perched on VS Code · Positron", metaphor: "The wise owl that knows every plant in the meadow.", text: "Find, install and update extensions from inside VS Code or Positron.", url: "https://github.com/mcanouil/quarto-wizard" }, OX);
+  const og = el("g", { transform: "translate(668 452) scale(1.25)", filter: "url(#ls-shadow)" }, owl.vis);
+  el("ellipse", { cx: 0, cy: 0, rx: 11, ry: 15, fill: "#86664a" }, og); el("ellipse", { cx: 0, cy: 4, rx: 7, ry: 10, fill: "#d2b892" }, og);
+  for (let i = 0; i < 12; i++) el("path", { d: `M${f1(-5 + (i % 4) * 2.8)} ${f1(-1 + Math.floor(i / 4) * 4.5)} q 1.4 1.7 2.8 0`, fill: "none", stroke: "#86664a", "stroke-width": .7 }, og);
+  el("path", { d: "M-11 -2 Q -15 8 -8 14 Z M11 -2 Q 15 8 8 14 Z", fill: "#6e5238" }, og);
+  [-4.2, 4.2].forEach(x => { el("circle", { cx: x, cy: -7, r: 4.3, fill: "#f3e2ad" }, og); el("circle", { cx: x, cy: -7, r: 2.1, fill: "#141414" }, og); el("circle", { cx: x + .8, cy: -7.8, r: .6, fill: "#fff" }, og); });
+  el("path", { d: "M-1.3 -4 L 0 -1.2 L 1.3 -4 Z", fill: "#3a2a1a" }, og); el("path", { d: "M-9 -12 L -6.5 -18 L -3 -12 Z M3 -12 L 6.5 -18 L 9 -12 Z", fill: "#6b4f36" }, og);
+  [-3, 0, 3].forEach(x => el("path", { d: `M${x - 1} 14 l 1 3 l 1 -3`, stroke: "#c9a23a", "stroke-width": 1, fill: "none" }, og));
+  owl.hit("circle", { cx: 668, cy: 448, r: 26 }); owl.pill("Quarto Wizard", 668, 405);
+
+  const q2 = item("tree", { name: "Quarto 2", kind: "The young tree", metaphor: "Growing beside Quarto, from the same rock.", text: "Quarto 2: a faster, more collaborative new version, written in Rust.", url: "https://github.com/quarto-dev/q2" }, QX);
+  const q2roots = el("g", { transform: `translate(${QX} 0)` }, ug); [-1.95, -1.57, -1.2].forEach(a => root(q2roots, 1240, 632, -a, 45, 5, 3));
+  el("path", { d: "M1232 636 Q 1236 600 1237 540 L 1243 540 Q 1244 600 1248 636 Z", fill: "url(#ls-bark)" }, q2.vis);
+  [[1195, 480, 5, -6], [1285, 480, 5, 6], [1240, 450, 5, 0]].forEach(([x, y, w, b]) => bark(q2.vis, 1240, 545, x, y, w, 1.6, b));
+  const cg = el("g", { class: "sway" }, q2.vis); [[1240, 470, 52], [1190, 495, 40], [1290, 495, 40], [1240, 430, 38]].forEach(([x, y, r]) => clump(cg, x, y, r, CHERRY, .16));
+  for (let i = 0; i < 26; i++) el("use", { href: "#ls-leaf", transform: `translate(${f1(rr(1150, 1340))} ${f1(rr(610, 640))}) rotate(${f1(rr(0, 360))}) scale(.8)`, fill: pick(CHERRY) }, q2.vis);
+  // The nest has its own hover area, so the cherry's area has a hole around it (even-odd fill).
+  const NX = 1268, NY = 486, NR = 26;
+  const ell = (cx, cy, rx, ry) => `M${cx - rx} ${cy} a ${rx} ${ry} 0 1 0 ${2 * rx} 0 a ${rx} ${ry} 0 1 0 ${-2 * rx} 0 Z`;
+  q2.hit("path", { d: ell(1240, 520, 110, 125) + " " + ell(NX, NY, NR + 2, NR + 2), "fill-rule": "evenodd" }); q2.pill("Quarto 2", 1240, 360);
+
+  const hub = item("tree", { name: "Quarto Hub", kind: "The nest · collaboration", metaphor: "Several birds share one nest: several people work in one document.", text: "An experimental Quarto editor in the browser, built on Quarto 2: it renders while you type, with shared links, comments and agents editing the same files.", url: "https://quarto-dev.github.io/quarto-hub/" }, QX);
+  const ng = el("g", { filter: "url(#ls-shadow)" }, hub.vis);
+  [[-11, -7, "#5b7fb0", "#e3b04b"], [-1, -10, "#c0503a", "#e3b04b"], [9, -7, "#6f8f3f", "#e3b04b"], [17, -4, "#8a6fb8", "#e3b04b"]].forEach(([dx, dy, c, beak], i) => {
+    const bx = NX + dx, by = NY + dy, dir = i % 2 ? 1 : -1;
+    el("ellipse", { cx: bx, cy: by, rx: 6.4, ry: 5, fill: c }, ng);
+    el("circle", { cx: bx + dir * 4, cy: by - 5, r: 3.6, fill: shade(c, 1.12) }, ng);
+    el("path", { d: `M${bx + dir * 7} ${by - 5.8} l ${dir * 3.2} 1 l ${-dir * 3.2} 1 Z`, fill: beak }, ng);
+    el("circle", { cx: bx + dir * 5, cy: by - 6, r: .8, fill: "#141414" }, ng);
+  });
+  el("path", { d: `M${NX - 22} ${NY - 4} Q ${NX + 3} ${NY + 16} ${NX + 26} ${NY - 4} Q ${NX + 3} ${NY + 2} ${NX - 22} ${NY - 4} Z`, fill: "#7a5434" }, ng);
+  for (let i = 0; i < 16; i++) { const x = NX + rr(-22, 22), y = NY + rr(-4, 6); el("path", { d: `M${f1(x - 7)} ${f1(y + rr(-2, 2))} L ${f1(x + 7)} ${f1(y + rr(-2, 2))}`, stroke: pick(["#5a3c22", "#9a7148", "#6b4a2e"]), "stroke-width": 1.2, "stroke-linecap": "round" }, ng); }
+  hub.hit("circle", { cx: NX, cy: NY - 2, r: NR }); hub.pill("Quarto Hub", NX, NY + 44);
+
+  const hive = item("tree", { name: "Posit Skills", kind: "The hive · AI skills", metaphor: "Bees carry know-how from flower to flower.", text: "Agent skills from Posit that teach AI assistants to write Quarto well.", url: "https://github.com/posit-dev/skills" }, OX);
+  el("line", { x1: 900, y1: 512, x2: 900, y2: 526, stroke: "#3b2716", "stroke-width": 2 }, hive.vis);
+  const hg = el("g", { filter: "url(#ls-shadow)" }, hive.vis);
+  for (let i = 0; i < 7; i++) el("ellipse", { cx: 900, cy: 532 + i * 7, rx: f1(18 - Math.abs(i - 3) * 2.8), ry: 5, fill: i % 2 ? "#c48a2a" : "#dcaa48", stroke: "#8a5f1c", "stroke-width": .6 }, hg);
+  el("ellipse", { cx: 900, cy: 556, rx: 3.6, ry: 2.6, fill: "#2a1a0a" }, hg);
+  hive.hit("circle", { cx: 900, cy: 545, r: 32 }); hive.pill("Posit Skills", 900, 600);
+  [["Quarto Authoring", 1050, 250, 40, "Write and edit Quarto documents, projects and extensions."], ["Brand YML", 1110, 195, -46, "Create and apply _brand.yml files."], ["Alt Text", 975, 165, 40, "Write alt text for figures."]].forEach(([n, x, y, pdy, t], i) => {
+    const it = item("air", { name: n, kind: "Bee · AI skill", metaphor: "One bee, one craft.", text: t, url: "https://github.com/posit-dev/skills" });
+    el("path", { d: `M820 545 Q ${(680 + x) / 2} ${Math.min(y, 545) - 60} ${x} ${y}`, fill: "none", stroke: "#2f2f2f", "stroke-width": 1, "stroke-dasharray": "1 7", opacity: .35 }, it.vis);
+    const g = el("g", { class: "bee", style: `animation-delay:${-i * 1.3}s` }, it.vis), b = el("g", { transform: `translate(${x} ${y}) scale(1.35)` }, g);
+    el("ellipse", { cx: -2, cy: -6, rx: 7, ry: 3.8, fill: "rgba(255,255,255,.7)", stroke: "#7a8a96", "stroke-width": .4, transform: "rotate(-25 -2 -6)" }, b);
+    el("ellipse", { cx: 4, cy: -6, rx: 6.4, ry: 3.6, fill: "rgba(255,255,255,.7)", stroke: "#7a8a96", "stroke-width": .4, transform: "rotate(20 4 -6)" }, b);
+    el("ellipse", { cx: 0, cy: 0, rx: 9, ry: 5.8, fill: "#e8b52a" }, b);
+    [-3, 1, 5].forEach(dx => el("path", { d: `M${dx} -5.5 q 1.8 5.5 0 11`, stroke: "#1e1a12", "stroke-width": 1.9, fill: "none" }, b));
+    el("circle", { cx: -8.5, cy: 0, r: 3.6, fill: "#1e1a12" }, b); el("path", { d: "M9 0 l 3 0", stroke: "#1e1a12", "stroke-width": 1 }, b);
+    it.hit("circle", { cx: x, cy: y - 5, r: 34 }); it.pill(n, x, y + pdy); });
+
+  const cl = item("air", { name: "Actions", kind: "Weather · publishing", metaphor: "The rain that carries what grows out into the world.", text: "GitHub Actions to install Quarto, render and publish.", url: "https://github.com/quarto-dev/quarto-actions" }, -20);
+  const dg = el("g", { class: "drift" }, cl.vis), cf = el("g", { filter: "url(#ls-puff)" }, dg);
+  [[300, 150, 40], [345, 122, 52], [400, 138, 44], [440, 158, 32], [350, 165, 46], [265, 168, 28], [395, 172, 36]].forEach(([x, y, r]) => el("circle", { cx: x, cy: y, r, fill: "url(#ls-cloudshade)" }, cf));
+  el("ellipse", { cx: 355, cy: 190, rx: 100, ry: 13, fill: "#8fa4b6", opacity: .35, filter: "url(#ls-blur3)" }, dg);
+  for (let i = 0; i < 30; i++) { const x = rr(270, 440); el("line", { x1: f1(x), y1: 198, x2: f1(x - 4), y2: 214, stroke: "#6d93b8", "stroke-width": 1.3, "stroke-linecap": "round", class: "drop", style: `animation-delay:${rr(0, 1.3).toFixed(2)}s`, opacity: .6 }, dg); }
+  cl.hit("rect", { x: 230, y: 70, width: 250, height: 220, rx: 30 }); cl.pill("Actions", 355, 150);
+
+  function flower(g, x, y, h, cols) { const bend = rr(-8, 8), cx = x + bend * .6, cy = y - h, c = pick(cols), np = 5 + Math.floor(rnd() * 3);
+    el("path", { d: `M${f1(x)} ${f1(y)} Q ${f1(x + bend)} ${f1(y - h / 2)} ${f1(cx)} ${f1(cy)}`, stroke: "#4a7d35", "stroke-width": 1.5, fill: "none" }, g);
+    el("use", { href: "#ls-leaf", transform: `translate(${f1(x + bend * .3)} ${f1(y - h * .35)}) rotate(${f1(rr(-40, -10))}) scale(1.2)`, fill: "#5d9a45" }, g);
+    for (let i = 0; i < np; i++) { const r = (i / np) * 6.283 + rr(-.1, .1); el("use", { href: "#ls-leaf", transform: `translate(${f1(cx)} ${f1(cy)}) rotate(${f1(r * 57.3)}) scale(.62 .9)`, fill: shade(c, rr(.9, 1.12)) }, g); }
+    el("circle", { cx: f1(cx), cy: f1(cy), r: 1.9, fill: "#f4d35e" }, g); }
+  const beds = [
+    { key: "filter", x: 490, lo: 410, hi: 554, name: "Filters", plural: "filters", c: ["#d9475f", "#e85d75", "#c23651", "#f07c90"] },
+    { key: "format", x: 622, lo: 558, hi: 686, name: "Formats", plural: "formats", c: ["#f2a541", "#f7b955", "#e38d22", "#ffcf70"] },
+    { key: "shortcode", x: 1350, lo: 1308, name: "Shortcodes", plural: "shortcodes", c: ["#8d6be0", "#a184ea", "#7553cf", "#bba3f2"] },
+    { key: "revealjs-plugin", x: 1492, name: "Reveal.js", plural: "Reveal.js plugins", c: ["#3fa7d6", "#62bce3", "#2b8fbf", "#8fd0ee"] }
+  ];
+  beds.forEach(b => { const n = fig.types[b.key];
+    const it = item("front", { name: `${b.name} (${n})`, kind: "Meadow · extensions", metaphor: "One kind of flower in the meadow. The bigger the patch, the more extensions.", text: `${n} extensions contribute ${b.plural}. ${fig.total} extensions in all, ${fig.active} updated in the last 12 months.`, url: "https://m.canouil.dev/quarto-extensions/" });
+    const k = Math.round(n / 3.2) + 8, spread = Math.sqrt(n) * 5.6;
+    const pts = []; for (let i = 0; i < k; i++) pts.push([b.x + (rnd() + rnd() - 1) * spread, 634 + rr(-6, 8), rr(16, 46)]);
+    pts.sort((p, q) => p[1] - q[1]).forEach(([x, y, h]) => { const g = el("g", { class: "sway", style: `animation-delay:${-rr(0, 8).toFixed(1)}s;animation-duration:${rr(4, 7).toFixed(1)}s` }, it.vis); flower(g, x, y, h, b.c); });
+    const lo = Math.max(b.lo ?? -Infinity, b.x - spread - 6), hi = Math.min(b.hi ?? Infinity, b.x + spread + 6);
+    it.hit("rect", { x: f1(lo), y: 570, width: f1(hi - lo), height: 80, rx: 14 }); it.pill(`${b.name} · ${n}`, b.x, 668, "d"); });
+
+  const gh = item("front", { name: "Atelier", kind: "Open greenhouse · project type", metaphor: "An open greenhouse built over my own patch: the documentation sites for these extensions grow inside it.", text: "A documentation-website project type for Quarto, with accessible colours and HTML, Typst and Reveal.js output.", url: "https://github.com/mcanouil/quarto-atelier" });
+  const G = el("g", {}, gh.vis), gx = 232, gy = 638, hw = 118, wall = 118, ridge = 186;
+  const patch = el("g", {}, G);
+  for (let i = 0; i < 48; i++) { const g = el("g", { class: "sway", style: `animation-delay:${-rr(0, 8).toFixed(1)}s` }, patch); flower(g, gx + rr(-hw + 10, hw - 10), gy + rr(-3, 5), rr(14, 34), ["#e85d75", "#f2a541", "#8d6be0", "#3fa7d6", "#f4d35e"]); }
+  const glass = "rgba(226, 242, 238, .28)", frame = "#f4f6f5";
+  el("path", { d: `M${gx - hw} ${gy - wall} L ${gx} ${gy - ridge} L ${gx + hw} ${gy - wall} Z`, fill: glass }, G);
+  el("rect", { x: gx + hw - 4, y: gy - wall, width: 4, height: wall, fill: frame }, G);
+  el("rect", { x: gx - hw, y: gy - wall, width: 4, height: wall, fill: frame }, G);
+  el("rect", { x: gx - hw, y: gy - wall, width: 56, height: wall, fill: glass }, G);
+  el("rect", { x: gx + hw - 56, y: gy - wall, width: 56, height: wall, fill: glass }, G);
+  el("path", { d: `M${gx - hw} ${gy} V ${gy - wall} L ${gx} ${gy - ridge} L ${gx + hw} ${gy - wall} V ${gy}`, fill: "none", stroke: frame, "stroke-width": 3.2, "stroke-linejoin": "round" }, G);
+  [-62, 62].forEach(dx => el("line", { x1: gx + dx, y1: gy, x2: gx + dx, y2: f1(gy - wall - (hw - Math.abs(dx)) * (ridge - wall) / hw), stroke: frame, "stroke-width": 2 }, G));
+  el("line", { x1: gx - hw, y1: gy - wall, x2: gx + hw, y2: gy - wall, stroke: frame, "stroke-width": 1.6 }, G);
+  el("line", { x1: gx - hw, y1: gy - wall / 2, x2: gx - 62, y2: gy - wall / 2, stroke: frame, "stroke-width": 1.2 }, G); el("line", { x1: gx + 62, y1: gy - wall / 2, x2: gx + hw, y2: gy - wall / 2, stroke: frame, "stroke-width": 1.2 }, G);
+  el("path", { d: `M${gx - 40} ${gy - ridge + 24} L ${gx} ${gy - ridge} L ${gx + 8} ${gy - ridge - 50} L ${gx - 32} ${gy - ridge - 28} Z`, fill: "rgba(240, 250, 248, .45)", stroke: frame, "stroke-width": 1.8 }, G);
+  el("line", { x1: gx - 18, y1: gy - ridge + 11, x2: gx - 12, y2: gy - ridge - 16, stroke: frame, "stroke-width": 1.2 }, G);
+  el("path", { d: `M${gx - 30} ${gy} V ${gy - 92} L ${gx - 58} ${gy - 84} V ${gy + 5} Z`, fill: "rgba(240, 250, 248, .4)", stroke: frame, "stroke-width": 1.8 }, G);
+  el("path", { d: `M${gx + 30} ${gy} V ${gy - 92} L ${gx + 58} ${gy - 84} V ${gy + 5} Z`, fill: "rgba(240, 250, 248, .4)", stroke: frame, "stroke-width": 1.8 }, G);
+  el("path", { d: `M${gx - 110} ${gy - wall + 8} L ${gx - 78} ${gy - wall + 8} L ${gx - 102} ${gy - 24} Z`, fill: "#fff", opacity: .35 }, G);
+  // The sign and the sunflower stand in front of the greenhouse, so its hover area is clipped around theirs.
+  const atelierClip = el("clipPath", { id: "ls-atelier-clip" }, $("ls-svg").querySelector("defs"));
+  el("path", { d: "M0 0 H 1600 V 1000 H 0 Z M94 508 H 243 V 644 H 94 Z M260 439 H 324 V 644 H 260 Z", "clip-rule": "evenodd" }, atelierClip);
+  gh.hit("path", { d: `M${gx - hw - 8} ${gy + 8} V ${gy - wall - 6} L ${gx} ${gy - ridge - 10} L ${gx + hw + 2} ${gy - wall - 6} V ${gy + 8} Z`, "clip-path": "url(#ls-atelier-clip)" }); gh.pill("Atelier", gx, gy + 30, "d");
+
+  const sp = item("front", { name: "Awesome Quarto", kind: "Signpost · discovery", metaphor: "The field guide at the edge of the meadow.", text: "A curated list of Quarto talks, tools, examples and articles.", url: "https://github.com/mcanouil/awesome-quarto" }, 66);
+  const S = el("g", { filter: "url(#ls-shadow)" }, sp.vis);
+  el("rect", { x: 48, y: 520, width: 8, height: 120, fill: "#6b4a2e" }, S);
+  el("path", { d: "M40 524 H 150 L 164 540 L 150 556 H 40 Z", fill: "#c9a46a", stroke: "#6b4a2e" }, S);
+  for (let i = 0; i < 4; i++) el("line", { x1: 42, y1: 530 + i * 6, x2: 148, y2: f1(530 + i * 6 + rr(-1, 1)), stroke: "#a9844e", "stroke-width": .6 }, S);
+  const st = el("text", { x: 100, y: 545, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#3b2716", class: "ls-sign" }, S); st.textContent = "Awesome Quarto";
+  sp.hit("rect", { x: 30, y: 510, width: 145, height: 132, rx: 8 });
+
+  const NOTE = { coatless: ", across his coatless and coatless-quarto accounts" };
+  [[292, 165, 642], [1390, 172, 568], [1515, 128, 568]].forEach(([x, h, hitBottom], i) => {
+    const c = fig.creators[i];
+    const it = item("front", { name: c.name, kind: "Tallest flowers · top active creator", metaphor: "The gardeners whose plots are the most alive right now.", text: `${c.active} of ${c.total} extensions active${NOTE[c.login] || ""}.`, url: `https://github.com/${c.login}` });
+    const g = el("g", { class: "sway", style: `animation-delay:${-i * 2}s` }, it.vis), top = 636 - h;
+    el("path", { d: `M${x} 638 Q ${x - 6} ${638 - h / 2} ${x} ${top}`, stroke: "#4f7f33", "stroke-width": 4, fill: "none" }, g);
+    [[.3, 1], [.52, -1], [.7, 1]].forEach(([f, s]) => el("use", { href: "#ls-leaf", transform: `translate(${x} ${f1(638 - h * f)}) rotate(${s > 0 ? -20 : 200}) scale(3.2 2.4)`, fill: "#5d9a45" }, g));
+    for (let d = 0; d < 360; d += 14) { const r = d * Math.PI / 180; el("use", { href: "#ls-leaf", transform: `translate(${f1(x + Math.cos(r) * 9)} ${f1(top + Math.sin(r) * 9)}) rotate(${d}) scale(1.45 1.1)`, fill: shade("#f6c026", rr(.92, 1.1)) }, g); }
+    el("circle", { cx: x, cy: top, r: 10.5, fill: "#4a2c14" }, g);
+    for (let j = 1; j < 110; j++) { const r = Math.sqrt(j) * .98, th = j * 2.39996; el("circle", { cx: f1(x + Math.cos(th) * r), cy: f1(top + Math.sin(th) * r), r: .6, fill: "#a5732e" }, g); }
+    it.hit("rect", { x: x - 28, y: top - 30, width: 56, height: hitBottom - (top - 30), rx: 20 }); it.pill(c.name, x, top - 46); });
+
+  const wf = item("front", { name: "Workflows", kind: "Rain barrel · release and deploy", metaphor: "Catches the Actions rain and waters my patch: every extension here ships with the same workflows.", text: "Reusable GitHub Actions workflows to release and deploy Quarto extensions and Reveal.js slides to GitHub Pages.", url: "https://github.com/mcanouil/quarto-workflows" });
+  const B = el("g", { filter: "url(#ls-shadow)" }, wf.vis), bx = 380, by = 640;
+  el("path", { d: `M${bx - 17} ${by} L ${bx - 19} ${by - 52} Q ${bx} ${by - 58} ${bx + 19} ${by - 52} L ${bx + 17} ${by} Z`, fill: "#7a5434" }, B);
+  [8, 26, 44].forEach(h => el("path", { d: `M${bx - 18.5} ${by - h} Q ${bx} ${by - h - 4} ${bx + 18.5} ${by - h}`, stroke: "#3c3c3c", "stroke-width": 2.4, fill: "none" }, B));
+  for (let i = -2; i <= 2; i++) el("line", { x1: bx + i * 7, y1: by - 2, x2: f1(bx + i * 7.6), y2: by - 51, stroke: "#5a3c22", "stroke-width": .7 }, B);
+  el("ellipse", { cx: bx, cy: by - 52, rx: 19, ry: 4.5, fill: "#5a7f9e" }, B);
+  el("path", { d: `M${bx - 17} ${by - 12} Q ${bx - 40} ${by - 6} ${bx - 60} ${by - 18} Q ${bx - 74} ${by - 26} ${bx - 84} ${by - 24}`, stroke: "#3f7d35", "stroke-width": 3, fill: "none" }, B);
+  wf.hit("rect", { x: bx - 26, y: by - 66, width: 52, height: 72, rx: 8 }); wf.pill("Workflows", bx, by - 84);
+
+  const dir = item("front", { name: "Extensions Directory", kind: "Garden map · discovery", metaphor: "The map at the edge of the meadow: every plant, where it grows, and who tends it.", text: "The searchable directory of Quarto extensions, built from the GitHub API.", url: "https://m.canouil.dev/quarto-extensions/" });
+  const M = el("g", { filter: "url(#ls-shadow)" }, dir.vis), mx = 1262, my = 640;
+  [-22, 22].forEach(dx => el("rect", { x: mx + dx - 3, y: my - 92, width: 6, height: 92, fill: "#6b4a2e" }, M));
+  el("rect", { x: mx - 36, y: my - 104, width: 72, height: 56, rx: 3, fill: "#7a5434" }, M);
+  el("rect", { x: mx - 31, y: my - 99, width: 62, height: 46, rx: 2, fill: "#efe6cc" }, M);
+  el("path", { d: `M${mx - 31} ${my - 70} Q ${mx - 8} ${my - 80} ${mx + 4} ${my - 66} T ${mx + 31} ${my - 74}`, stroke: "#c9b48a", "stroke-width": 2.2, fill: "none" }, M);
+  [["#e85d75", -20, -88, 7], ["#f2a541", -4, -88, 6], ["#8d6be0", 16, -60, 5], ["#3fa7d6", 24, -86, 4], ["#5d9a45", -18, -61, 5]].forEach(([c, dx, dy, r]) => {
+    for (let i = 0; i < 7; i++) el("circle", { cx: f1(mx + dx + rr(-r, r)), cy: f1(my + dy + rr(-r * .6, r * .6)), r: 1.3, fill: c }, M); });
+  el("path", { d: `M${mx - 40} ${my - 104} L ${mx} ${my - 118} L ${mx + 40} ${my - 104} Z`, fill: "#5a3c22" }, M);
+  dir.hit("rect", { x: mx - 42, y: my - 124, width: 84, height: 130, rx: 8 }); dir.pill("Extensions Directory", mx, my - 140);
+
+  grass(LY("front"), 2000, 636, 650, .6, 1.1);
+
+  document.body.dataset.ready = "true";
+})().catch(error => { document.body.dataset.error = String(error); });
+</script>
+</body>
+</html>
