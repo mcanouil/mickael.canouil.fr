@@ -85,7 +85,10 @@ const pace = await page.evaluate(() => window.__clipPace ?? 1);
 const total = Math.round(28.2 * pace * FPS);
 const posterFrame = Math.round(26.9 * pace * FPS);
 
-const ffmpeg = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(here, "quarto-ecosystem.mp4")], { stdio: ["pipe", "inherit", "inherit"] });
+// The frames are scaled down to 1920x1080 at CRF 22 to keep the MP4 near 4 MB: the render job
+// commits _site through one GraphQL request (mcanouil/release-actions land, mode: push), which
+// failed at 9.5 MB.
+const ffmpeg = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-", "-an", "-vf", "scale=1920:1080:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-tune", "animation", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(here, "quarto-ecosystem.mp4")], { stdio: ["pipe", "inherit", "inherit"] });
 const done = new Promise((ok, fail) => ffmpeg.on("close", (code) => (code === 0 ? ok() : fail(new Error(`ffmpeg exited with ${code}`)))));
 
 for (let f = 0; f < total; f++) {
