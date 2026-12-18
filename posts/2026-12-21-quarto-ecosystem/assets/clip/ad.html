@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Quarto Ecosystem: Clip</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05070f; color: #e8ecf8; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: grid; place-items: center; }
+  .stage { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, #16244d 0%, #0a0f22 60%, #05070f 100%); container-type: inline-size; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .layer { position: absolute; inset: 0; }
+  .controls { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 12px; align-items: center; font-size: 13px; color: #9aa6c7; }
+  .controls button { font: inherit; color: #0b1020; background: #75aadb; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  body.capture .controls { display: none; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; transition: opacity 1.1s ease-in-out, transform 1.4s cubic-bezier(.45,0,.2,1); transform: translateY(1.5cqw); }
+  .t.on { opacity: 1; transform: none; }
+  .big { font-size: 6.4cqw; font-weight: 800; letter-spacing: -.02em; }
+  .mid { font-size: 2.6cqw; font-weight: 600; color: #c9d6f5; }
+  .small { font-size: 1.5cqw; color: #9fb0d8; }
+  .year { position: absolute; left: 4cqw; bottom: 4cqw; font-size: 9cqw; font-weight: 800; color: #ffffff; opacity: 0; transition: opacity .35s ease-in-out; letter-spacing: -.03em; }
+  .count { position: absolute; right: 4cqw; bottom: 4.6cqw; text-align: right; opacity: 0; transition: opacity .9s ease-in-out; }
+  .count b { display: block; font-size: 6cqw; line-height: 1; color: #75aadb; font-variant-numeric: tabular-nums; }
+  .count span { font-size: 1.5cqw; color: #9fb0d8; }
+  .on { opacity: 1 !important; }
+  .stack { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3cqw; padding: 11cqw 6cqw 4cqw; opacity: 0; transition: opacity 1s ease-in-out; }
+  .stack h3 { margin: 0 0 1.4cqw; font-size: 1.6cqw; letter-spacing: .14em; text-transform: uppercase; color: #75aadb; }
+  .chip { display: flex; align-items: center; gap: 1cqw; background: #ffffff10; border: 1px solid #ffffff22; border-radius: 1.2cqw; padding: 1cqw 1.3cqw; margin-bottom: 1cqw; font-size: 1.8cqw; font-weight: 650; white-space: nowrap; opacity: 0; transform: translateY(1.2cqw); transition: all .9s cubic-bezier(.45,0,.2,1); }
+  .chip i { width: 2.6cqw; height: 2.6cqw; border-radius: .7cqw; background: var(--c); flex: none; }
+  .chip.on { transform: none; }
+  .stackTitle { top: 4.5cqw; }
+  .cta .big { color: #fff; }
+  .cta .links { margin-top: 2cqw; display: flex; justify-content: center; gap: 2.4cqw; font-size: 1.5cqw; color: #cfe0ff; }
+  .cta .links span { border: 1px solid #ffffff33; border-radius: 999px; padding: .5cqw 1.4cqw; }
+  .card { position: absolute; background: #fff; color: #222; border-radius: .8cqw; box-shadow: 0 1.2cqw 3cqw rgba(0,0,0,.45); overflow: hidden; opacity: 0; transform: scale(.9); transition: opacity .9s ease-in-out, transform 1.2s cubic-bezier(.45,0,.2,1); }
+  .card.on { transform: none; }
+  .card img.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .card .cap { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, rgba(5,7,15,.9)); color: #fff; padding: 2.2cqw 1.2cqw .9cqw; font-size: 1.35cqw; font-weight: 650; }
+  .card .cap small { display: block; font-weight: 400; color: #c9d6f5; font-size: 1.05cqw; }
+  .tools { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; padding: 15cqw 5cqw 14cqw; align-items: stretch; }
+  .tool { background: linear-gradient(160deg, #1d2a52, #121a33); border: 1px solid #3a4a80; border-radius: 1.4cqw; padding: 1.8cqw; opacity: 0; transform: translateY(2cqw) scale(.96); transition: all 1s cubic-bezier(.45,0,.2,1); }
+  .tool.on { transform: none; }
+  .tool i { display: block; width: 4cqw; height: 4cqw; border-radius: 1cqw; background: var(--c); margin-bottom: 1.4cqw; box-shadow: 0 0 2cqw var(--c); }
+  .tool b { display: block; font-size: 2.3cqw; }
+  .tool span { display: block; font-size: 1.5cqw; color: #b9c6e8; margin-top: .6cqw; }
+  .tag { display: inline-block; margin-top: 1.2cqw; font-size: 1.05cqw; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0b1020; background: #f4d35e; border-radius: 999px; padding: .2cqw .9cqw; }
+  .sign { bottom: 7.5cqw; top: auto !important; }
+  .disclaimer { bottom: 5cqw; top: auto !important; font-size: 1.2cqw; color: #8d9cc4; }
+  .curve { position: absolute; left: 30%; right: 21%; bottom: 4cqw; height: 11cqw; opacity: 0; transition: opacity .9s ease-in-out; overflow: visible; }
+  .curve text { font-size: 11px; fill: #9fb0d8; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><canvas id="cv" width="1920" height="1080"></canvas><div class="layer" id="L"></div></div>
+<div class="controls"><span id="clock">0.0 s</span><button type="button" id="replay">Replay</button></div>
+<script>
+const CAPTURE = new URLSearchParams(location.search).has("capture");
+if (CAPTURE) document.body.classList.add("capture");
+
+const WORDMARK = "quarto-logo-trademark-light.svg";
+const ICON = "quarto-icon.svg";
+const DATA_BASE = "../data/";
+const COL = { filter: "#e85d75", format: "#f2a541", shortcode: "#a184ea", "revealjs-plugin": "#4fb3d9", engine: "#9be3b0", metadata: "#f4d35e", project: "#f4d35e", other: "#cccccc" };
+const TYPE_LABEL = { filter: "Filters", format: "Formats", shortcode: "Shortcodes", "revealjs-plugin": "Reveal.js Plugins" };
+const SLOTS = [[6, 10], [37, 5], [68, 10]];
+const CARD_W = 26, CARD_H = 26 / 1.6 / 0.5625;
+
+const L = document.getElementById("L"), cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let timers = [], raf = 0, t0 = 0, particles = [], figures = null, years = [], names = {};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const H = (h) => { const d = document.createElement("div"); d.innerHTML = h.trim(); return d.firstChild; };
+const add = (h) => L.appendChild(H(h));
+// PACE stretches every cue of the timeline: 1 is the original 28 s cut.
+const PACE = 1.5;
+window.__clipPace = PACE;
+// Each year moves for most of its slot, then rests briefly before the next one.
+const YEAR_MOVE = (2 - 0.2) * 1000 * PACE;
+const ease = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const at = (s, f) => timers.push(setTimeout(f, s * 1000 * PACE));
+const on = (e) => requestAnimationFrame(() => e.classList.add("on"));
+const off = (e) => e.classList.remove("on");
+const thousands = (n) => (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+function reset() { timers.forEach(clearTimeout); timers = []; L.innerHTML = ""; particles = []; t0 = performance.now(); }
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+function spawnYear(i, y, cx, cy, spread) {
+  const kinds = Object.entries(y.types).flatMap(([k, v]) => Array(v).fill(k));
+  kinds.forEach((k, j) => {
+    const a = rnd() * 6.283, base = (60 + i * 55) * spread, r = base + rnd() * 60 * spread;
+    particles.push({ x: cx, y: cy, tx: cx + Math.cos(a) * r * 1.5, ty: cy + Math.sin(a) * r * .85, c: COL[k] || COL.other, born: performance.now() + j * (2200 * PACE / kinds.length), s: 2 + rnd() * 2.6 });
+  });
+}
+function draw() {
+  const k0 = cv.width / 1600;
+  ctx.setTransform(k0, 0, 0, k0, 0, 0);
+  ctx.clearRect(0, 0, 1600, 900);
+  const now = performance.now();
+  particles.forEach((p) => {
+    if (now < p.born) return;
+    const k = Math.min(1, (now - p.born) / 1600), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const x = p.x + (p.tx - p.x) * e, y = p.y + (p.ty - p.y) * e;
+    ctx.beginPath(); ctx.fillStyle = p.c; ctx.globalAlpha = p.dim ? .25 : .9; ctx.shadowColor = p.c; ctx.shadowBlur = 10; ctx.arc(x, y, p.s, 0, 6.283); ctx.fill();
+  });
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  document.getElementById("clock").textContent = ((now - t0) / 1000).toFixed(1) + " s";
+  raf = requestAnimationFrame(draw);
+}
+function counter(el, from, to, dur) {
+  const s = performance.now();
+  const tick = () => { const k = Math.min(1, (performance.now() - s) / dur); el.textContent = Math.round(from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(tick); };
+  tick();
+}
+
+function showcaseCard(slot, e) {
+  const file = "showcase/" + e.nameWithOwner.replace("/", "-") + ".png";
+  const who = names[e.owner.toLowerCase()] || e.owner;
+  const c = add('<div class="card" style="left:' + SLOTS[slot][0] + '%;top:' + SLOTS[slot][1] + '%;width:' + CARD_W + '%;height:' + CARD_H + '%"><img class="shot" src="' + file + '" alt=""><div class="cap">' + esc(e.name) + '<small>' + esc(who) + '</small></div></div>');
+  on(c);
+  return c;
+}
+
+function opening(s) {
+  const a = add('<div class="t" style="top:30%"><img src="' + WORDMARK + '" alt="Quarto" style="height:7cqw"></div>');
+  const b = add('<div class="t mid" style="top:52%">One publishing system.</div>');
+  const c = add('<div class="t mid" style="top:60%">And the people who build on it.</div>');
+  at(s, () => on(a)); at(s + .6, () => on(b)); at(s + 1.3, () => on(c)); at(s + 2.2, () => [a, b, c].forEach(off));
+}
+
+function stats(s) {
+  const f = figures;
+  const ic = add('<div class="t" style="top:11%"><img src="' + ICON + '" alt="" style="height:5cqw"></div>');
+  at(s, () => on(ic)); at(s + 2.6, () => off(ic));
+  const top = f.growth.reduce((m, y) => (y.new > m.new ? y : m));
+  const typeLine = Object.entries(TYPE_LABEL).map(([k, label]) => f.types[k] + " " + label).join(" · ");
+  const a = add('<div class="t big" style="top:25%">' + f.total + ' Extensions</div>');
+  const b = add('<div class="t mid" style="top:42%">' + f.growth[f.growth.length - 1].total_creators + ' Creators · ' + thousands(f.stars_total) + ' Stars · A Record ' + top.year + '</div>');
+  const d = add('<div class="t small" style="top:52%">' + esc(typeLine) + '</div>');
+  const c = add('<div class="t small" style="top:62%">And still growing.</div>');
+  at(s, () => { particles.forEach((p) => { p.dim = true; }); on(a); }); at(s + .5, () => on(b)); at(s + .8, () => on(d)); at(s + 1.1, () => on(c));
+  at(s + 2.6, () => [a, b, c, d].forEach(off));
+}
+
+function stack(s) {
+  const title = add('<div class="t mid stackTitle">A Stack to Do Your Best Work</div>');
+  const st = add('<div class="stack"><div><h3>Write</h3></div><div><h3>Extend</h3></div><div><h3>Publish</h3></div></div>');
+  const cols = st.children;
+  const items = [[0, "Quarto", "#75aadb"], [0, "Positron", "#4fb3d9"], [0, "Atelier", "#9be3b0"], [1, "Quarto Wizard", "#a184ea"], [1, "Extensions Directory", "#f2a541"], [1, "Extensions Updater", "#f4d35e"], [2, "Quarto Actions", "#9be3b0"], [2, "Workflows", "#e85d75"], [2, "Extension Test", "#4fb3d9"]];
+  const chips = items.map(([c, n, col]) => {
+    const e = H('<div class="chip" style="--c:' + col + '">' + (n === "Quarto" ? '<img src="' + ICON + '" alt="" style="width:2.6cqw;height:2.6cqw">' : "<i></i>") + n + "</div>");
+    cols[c].appendChild(e);
+    return e;
+  });
+  at(s, () => { particles = []; on(title); st.classList.add("on"); });
+  chips.forEach((c, i) => at(s + .3 + i * .25, () => on(c)));
+  at(s + 3.4, () => { off(title); st.classList.remove("on"); });
+}
+
+const TOOLS = [
+  ["Quarto Wizard 4.0.0", "Find, install and update extensions from your editor.", "#a184ea", "Coming Soon"],
+  ["Atelier", "Accessible, brand-driven documentation sites.", "#9be3b0", "Coming Soon"],
+  ["Extension Test", "A testing framework for extensions. Experimental.", "#4fb3d9", "Coming Soon"],
+  ["Workflows", "Release and deploy extensions and slides.", "#e85d75", "Coming Soon"],
+];
+function tools(s) {
+  const title = add('<div class="t mid" style="top:6cqw">Tools That Help the Ecosystem Grow</div>');
+  const g = add('<div class="tools"></div>');
+  const cards = TOOLS.map(([n, d, c, tag]) => {
+    const e = H('<div class="tool" style="--c:' + c + '"><i></i><b>' + n + "</b><span>" + d + '</span><div class="tag">' + tag + "</div></div>");
+    g.appendChild(e);
+    return e;
+  });
+  const sig = add('<div class="t small sign">by Mickaël Canouil · m.canouil.dev</div>');
+  const dis = add('<div class="t small disclaimer">Independent projects, not endorsed by Posit or the Quarto team</div>');
+  at(s, () => { particles = []; on(title); });
+  cards.forEach((c, i) => at(s + .3 + i * .35, () => on(c)));
+  at(s + 1.8, () => on(sig)); at(s + 2.1, () => on(dis));
+  at(s + 3.4, () => { off(title); off(sig); off(dis); cards.forEach(off); setTimeout(() => g.remove(), 1200); });
+}
+
+function cta(s) {
+  const g = add('<div class="cta"><div class="t" style="top:16%"><img src="' + WORDMARK + '" alt="Quarto" style="height:4.6cqw"></div><div class="t big" style="top:32%">Join the Quarto Community</div><div class="t mid" style="top:50%">Share an extension. Ask a question. Help someone publish.</div><div class="t" style="top:62%"><div class="links"><span>quarto.org</span><span>github.com/quarto-dev</span><span>m.canouil.dev/quarto-extensions</span></div></div></div>');
+  [...g.children].forEach((e, i) => at(s + i * .5, () => on(e)));
+}
+
+function growth() {
+  const yr = add('<div class="year"></div>'), ct = add('<div class="count"><b>0</b><span>Extensions</span></div>');
+  let tot = 0;
+  const old = [];
+  const cum = [0];
+  years.reduce((a, y) => { cum.push(a + y.n); return a + y.n; }, 0);
+  const max = cum[cum.length - 1], W = 600, Hh = 120;
+  const px = (i) => (i / (cum.length - 1)) * W, py = (v) => Hh - (v / max) * Hh;
+  const cv2 = add('<svg class="curve" viewBox="-40 -14 ' + (W + 50) + " " + (Hh + 32) + '" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#75aadb" stop-opacity=".45"/><stop offset="1" stop-color="#75aadb" stop-opacity="0"/></linearGradient></defs><line x1="0" y1="' + Hh + '" x2="' + W + '" y2="' + Hh + '" stroke="#ffffff33"/><text x="-8" y="' + Hh + '" text-anchor="end">0</text><line x1="0" y1="0" x2="' + W + '" y2="0" stroke="#ffffff1f" stroke-dasharray="3 5"/><text x="-8" y="4" text-anchor="end">' + max + "</text>" + years.map((y, i) => '<text x="' + px(i + 1) + '" y="' + (Hh + 14) + '" text-anchor="middle">' + y.y + "</text>").join("") + '<path class="ar" fill="url(#ga)"/><path class="ln2" fill="none" stroke="#75aadb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle class="dot" r="6" fill="#fff" stroke="#75aadb" stroke-width="3"/></svg>');
+  const ln = cv2.querySelector(".ln2"), ar = cv2.querySelector(".ar"), dot = cv2.querySelector(".dot");
+  const drawTo = (f) => {
+    const pts = [[0, Hh]];
+    for (let i = 0; i < cum.length; i++) {
+      if (i <= f) pts.push([px(i), py(cum[i])]);
+      else { const k = f - (i - 1); if (k > 0) { const a = pts[pts.length - 1]; pts.push([a[0] + (px(i) - a[0]) * k, a[1] + (py(cum[i]) - a[1]) * k]); } break; }
+    }
+    const line = pts.slice(1);
+    ln.setAttribute("d", "M" + [[0, Hh]].concat(line).map((p) => p.join(" ")).join(" L "));
+    ar.setAttribute("d", "M0 " + Hh + " L " + line.map((p) => p.join(" ")).join(" L ") + " L " + line[line.length - 1][0] + " " + Hh + " Z");
+    const l = line[line.length - 1]; dot.setAttribute("cx", l[0]); dot.setAttribute("cy", l[1]);
+  };
+  const animTo = (from, to, ms) => {
+    const st = performance.now();
+    const tick = () => { const k = Math.min(1, (performance.now() - st) / ms); drawTo(from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(tick); };
+    tick();
+  };
+  const seedIcon = add('<img src="' + ICON + '" alt="" style="position:absolute;left:50%;top:52.2%;width:5.5cqw;transform:translate(-50%,-50%);opacity:0;transition:opacity .6s;filter:drop-shadow(0 0 1.6cqw rgba(116,170,219,.9))">');
+  at(3, () => { on(cv2); drawTo(0); on(seedIcon); }); at(13, () => off(seedIcon));
+  years.forEach((y, i) => at(3 + i * 2, () => animTo(i, i + 1, YEAR_MOVE)));
+  at(13, () => off(cv2));
+  years.forEach((y, i) => {
+    at(3 + i * 2, () => {
+      on(ct);
+      if (i === 0) { yr.textContent = y.y; on(yr); } else { off(yr); setTimeout(() => { yr.textContent = y.y; on(yr); }, 350); }
+      counter(ct.querySelector("b"), tot, tot + y.n, YEAR_MOVE); tot += y.n;
+      spawnYear(i, y, 800, 470, .9);
+      old.forEach((c) => { c.style.opacity = .12; });
+      y.top.forEach((e, j) => old.push(showcaseCard(j, e)));
+    });
+  });
+  at(13, () => { off(yr); off(ct); old.forEach((c) => { c.style.opacity = 0; setTimeout(() => c.remove(), 1000); }); });
+}
+
+function play() {
+  reset(); seed = 7;
+  opening(0); growth(); stats(13); tools(15.6); stack(19.7); cta(23.8);
+  window.__clipStartedAt = Date.now();
+  window.__clipDone = false;
+  at(28.2, () => { window.__clipDone = true; });
+}
+
+async function init() {
+  const [f, ext, cre] = await Promise.all(["figures.json", "extensions-2026-12-17.json", "creators-2026-12-17.json"].map((n) => fetch(DATA_BASE + n).then((r) => r.json())));
+  figures = f; names = cre;
+  const perYear = {};
+  Object.values(ext).forEach((e) => {
+    const y = e.createdAt.slice(0, 4);
+    const kinds = e.contributes && e.contributes.length ? e.contributes : ["other"];
+    perYear[y] = perYear[y] || {};
+    perYear[y][kinds[0]] = (perYear[y][kinds[0]] || 0) + 1;
+  });
+  years = f.growth.map((g) => {
+    const types = perYear[g.year] || {};
+    const dots = Object.values(types).reduce((a, b) => a + b, 0);
+    if (dots !== g.new) console.error("Year " + g.year + ": " + dots + " dots, " + g.new + " new extensions in figures.json.");
+    return { y: String(g.year), n: g.new, types, top: f.showcase[String(g.year)] };
+  });
+  await Promise.all([...new Set(years.flatMap((y) => y.top.map((e) => "showcase/" + e.nameWithOwner.replace("/", "-") + ".png")))].map((src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = src; })));
+  document.getElementById("replay").addEventListener("click", play);
+  // The capture renders at the device pixel ratio, so the canvas follows it.
+  if (CAPTURE) { cv.width = Math.round(innerWidth * devicePixelRatio); cv.height = Math.round(innerHeight * devicePixelRatio); }
+  draw(); play();
+  window.__clipReady = true;
+}
+init();
+</script>
+</body>
+</html>
