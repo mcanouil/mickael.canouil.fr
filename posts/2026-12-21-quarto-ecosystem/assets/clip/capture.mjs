@@ -6,7 +6,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
-import { extname, join, dirname, normalize } from "node:path";
+import { extname, join, dirname, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FPS = 60;
@@ -21,7 +21,7 @@ const types = { ".html": "text/html", ".json": "application/json", ".svg": "imag
 const server = createServer(async (req, res) => {
   try {
     const path = normalize(join(root, decodeURIComponent(new URL(req.url, "http://x").pathname)));
-    if (!path.startsWith(root)) throw new Error("outside root");
+    if (!path.startsWith(root + sep)) throw new Error("outside root");
     res.setHeader("Content-Type", types[extname(path)] ?? "application/octet-stream");
     res.end(await readFile(path));
   } catch {

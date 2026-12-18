@@ -27,7 +27,7 @@ if (!fs.existsSync(browserPath)) {
 const MIME = { ".html": "text/html", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
 const server = http.createServer((req, res) => {
   const file = path.join(postDir, decodeURIComponent(new URL(req.url, "http://x").pathname));
-  if (!file.startsWith(postDir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+  if (!file.startsWith(postDir + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404).end();
     return;
   }

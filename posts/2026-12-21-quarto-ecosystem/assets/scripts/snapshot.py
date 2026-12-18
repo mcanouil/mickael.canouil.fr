@@ -7,8 +7,9 @@ import urllib.request
 from pathlib import Path
 from typing import Callable
 
+from ecosystem import OWNER_MERGE
+
 EXTENSIONS_URL = "https://m.canouil.dev/quarto-extensions/extensions.json"
-MERGED_OWNERS = {"coatless-quarto": "coatless"}
 
 Runner = Callable[[str], dict]
 
@@ -50,7 +51,7 @@ def owners(extensions_file: Path) -> list[str]:
     """List the distinct lower-cased owners, with merged owners folded in."""
     data = json.loads(extensions_file.read_text(encoding="utf-8"))
     names = {entry["owner"].lower() for entry in data.values()}
-    return sorted(names - set(MERGED_OWNERS))
+    return sorted(names - set(OWNER_MERGE))
 
 
 def main() -> None:
