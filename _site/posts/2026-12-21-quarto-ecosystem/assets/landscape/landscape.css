@@ -1,0 +1,270 @@
+/* The largest 1600:1000 box that fits the viewport width and its height below the navbar.
+   runtime.js sets --ls-navbar to the height of #quarto-header. */
+.landscape {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, (100svh - var(--ls-navbar, 72px) - 2rem) * 1.6);
+  margin: 1.5rem auto;
+  border: 1px solid #d9d2bd;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #8fbbe0;
+  color: #1c2a1f;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.landscape .ls-stage {
+  position: relative;
+}
+
+.landscape svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.landscape .ls-vis {
+  pointer-events: none;
+  transition: filter 0.25s;
+}
+
+.landscape .ls-vis.lit {
+  filter: brightness(1.12) drop-shadow(0 0 10px rgb(255 248 210 / 90%));
+}
+
+.landscape .ls-pill {
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.landscape #ls-hits a:hover .ls-pill,
+.landscape #ls-hits a:focus .ls-pill,
+.landscape.names .ls-pill {
+  opacity: 1;
+}
+
+.landscape .ls-pill rect {
+  fill: rgb(255 253 246 / 93%);
+  stroke: rgb(0 0 0 / 15%);
+}
+
+.landscape .ls-pill text,
+.landscape .ls-sign {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.landscape .ls-pill text {
+  font-size: 16px;
+  font-weight: 650;
+  fill: #1c2a1f;
+}
+
+.landscape .ls-pill.d rect {
+  fill: rgb(29 20 12 / 85%);
+  stroke: rgb(245 230 168 / 40%);
+}
+
+.landscape .ls-pill.d text {
+  fill: #f8efd0;
+}
+
+.landscape .ls-hit {
+  fill: transparent;
+}
+
+.landscape #ls-hits a {
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+}
+
+.landscape #ls-hits a:focus-visible .ls-hit {
+  stroke: #fffbe6;
+  stroke-width: 3;
+  stroke-dasharray: 8 5;
+  fill: rgb(255 255 255 / 8%);
+  filter: drop-shadow(0 0 1.5px #1c2a1f) drop-shadow(0 0 1px #1c2a1f);
+}
+
+/* The card scales with the picture (cqw units), so it always covers the same patch of empty sky. */
+.landscape .ls-card {
+  position: absolute;
+  top: 1.4%;
+  right: 1.2%;
+  width: 26%;
+  padding: 0.8cqw 1cqw;
+  border: 1px solid rgb(0 0 0 / 8%);
+  border-radius: 0.9cqw;
+  background: rgb(255 253 246 / 92%);
+  box-shadow: 0 8px 28px rgb(20 40 20 / 18%);
+  backdrop-filter: blur(6px);
+  color: #1c2a1f;
+  font-size: 1.1cqw;
+  line-height: 1.4;
+}
+
+.landscape .ls-card .ls-kind {
+  font-size: 0.85cqw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4d5c50;
+}
+
+.landscape .ls-card .ls-title {
+  margin: 0.1cqw 0 0.4cqw;
+  font-size: 1.5cqw;
+  font-weight: 700;
+}
+
+.landscape .ls-card p {
+  margin: 0 0 0.5cqw;
+}
+
+.landscape .ls-card .ls-metaphor {
+  margin-bottom: 0.5cqw;
+  padding: 0.3cqw 0.5cqw;
+  border-radius: 0.5cqw;
+  background: #f6ecc9;
+  color: #5c4d24;
+}
+
+.landscape .ls-card a {
+  color: #2f6b3d;
+}
+
+.landscape .ls-card label {
+  display: flex;
+  gap: 0.5cqw;
+  align-items: center;
+  margin-top: 0.6cqw;
+  cursor: pointer;
+}
+
+/* Below 860 px of scene width the card moves under the picture instead of shrinking past legibility. */
+@container (max-width: 860px) {
+  .landscape .ls-card {
+    position: static;
+    width: auto;
+    margin: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+
+  .landscape .ls-card .ls-kind {
+    font-size: 11px;
+  }
+
+  .landscape .ls-card .ls-title {
+    margin: 2px 0 6px;
+    font-size: 18px;
+  }
+
+  .landscape .ls-card p,
+  .landscape .ls-card .ls-metaphor {
+    margin-bottom: 8px;
+  }
+
+  .landscape .ls-card .ls-metaphor {
+    padding: 5px 8px;
+    border-radius: 8px;
+  }
+
+  .landscape .ls-card label {
+    gap: 8px;
+    margin-top: 8px;
+  }
+}
+
+.landscape .ls-controls {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+}
+
+.landscape .ls-controls button {
+  padding: 5px 13px;
+  border: 1px solid #d9d2bd;
+  border-radius: 999px;
+  background: rgb(255 253 246 / 90%);
+  color: #1c2a1f;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@container (max-width: 700px) {
+  .landscape .ls-controls {
+    position: static;
+    flex-wrap: wrap;
+    padding: 10px 10px 0;
+  }
+}
+
+@keyframes ls-sway {
+  0%, 100% { transform: rotate(-0.6deg); }
+  50% { transform: rotate(0.6deg); }
+}
+
+@keyframes ls-bob {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(8px, -6px); }
+  50% { transform: translate(0, -12px); }
+  75% { transform: translate(-8px, -5px); }
+}
+
+@keyframes ls-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(16px); }
+}
+
+@keyframes ls-note {
+  0% { transform: translate(0, 0) rotate(-8deg); opacity: 0; }
+  20% { opacity: 0.85; }
+  50% { transform: translate(6px, -18px) rotate(6deg); }
+  80% { opacity: 0.6; }
+  100% { transform: translate(-2px, -36px) rotate(-6deg); opacity: 0; }
+}
+
+@keyframes ls-rain {
+  0% { transform: translateY(-4px); opacity: 0; }
+  30% { opacity: 0.65; }
+  100% { transform: translateY(70px); opacity: 0; }
+}
+
+.landscape .sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ls-sway 9s ease-in-out infinite;
+}
+
+.landscape .bee {
+  animation: ls-bob 4s ease-in-out infinite;
+}
+
+.landscape .drift {
+  animation: ls-drift 18s ease-in-out infinite;
+}
+
+.landscape .note {
+  opacity: 0.8;
+  animation: ls-note 4.4s ease-in-out infinite;
+}
+
+.landscape .drop {
+  animation: ls-rain 1.3s linear infinite;
+}
+
+.landscape.still *,
+.landscape.away * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landscape * {
+    animation: none !important;
+  }
+}
