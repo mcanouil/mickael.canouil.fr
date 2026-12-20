@@ -6,6 +6,11 @@
 --- Scans CodeBlock elements for inline annotation markers (e.g. # <1>, // <2>)
 --- and provides utilities for converting annotations to Typst output.
 
+local log = require(
+  quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
+
+local warned_no_typst_writer = false
+
 -- ============================================================================
 -- LANGUAGE COMMENT CHARACTERS
 -- ============================================================================
@@ -214,7 +219,15 @@ local function ordered_list_to_typst_blocks(ol, wrapper_prefix, block_id)
   for i, item in ipairs(ol.content) do
     local annot_num = start + i - 1
     local content_blocks = pandoc.Blocks(item)
-    local rendered = pandoc.write(pandoc.Pandoc(content_blocks), 'typst')
+    local ok, rendered = pcall(pandoc.write, pandoc.Pandoc(content_blocks), 'typst')
+    if not ok then
+      if not warned_no_typst_writer then
+        warned_no_typst_writer = true
+        log.log_warning('code-window',
+          'Typst annotations are not available under this Quarto; the annotations stay a plain list.')
+      end
+      return { ol }
+    end
     rendered = rendered:gsub('%s+$', '')
     table.insert(blocks, pandoc.RawBlock('typst', string.format(
       '#%s-annotation-item(%d, %d)[%s]',
