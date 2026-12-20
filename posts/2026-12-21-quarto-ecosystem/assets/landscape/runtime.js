@@ -49,10 +49,16 @@
   namesBox.addEventListener("change", (event) => setNames(event.target.checked));
 
   const still = scene.querySelector("#ls-still");
-  still.addEventListener("click", () => {
-    const on = scene.classList.toggle("still");
-    if (on) svg.pauseAnimations();
+  const syncMotion = () => {
+    if (scene.classList.contains("still") || scene.classList.contains("away")) svg.pauseAnimations();
     else svg.unpauseAnimations();
-    still.setAttribute("aria-pressed", String(on));
+  };
+  still.addEventListener("click", () => {
+    still.setAttribute("aria-pressed", String(scene.classList.toggle("still")));
+    syncMotion();
   });
+  new IntersectionObserver(([entry]) => {
+    scene.classList.toggle("away", !entry.isIntersecting);
+    syncMotion();
+  }).observe(scene);
 })();

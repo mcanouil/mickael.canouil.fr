@@ -335,6 +335,35 @@
 
   grass(LY("front"), 2000, 636, 650, .6, 1.1);
 
+  // Chromium repaints the whole inline SVG on every animation frame, and 17,000 <use> copies made
+  // each frame cost a full core. One <path> per run of copies and fill draws the same picture far
+  // faster. A run stops at any other element, so the canopy blobs keep their place between layers.
+  const mergeCopies = (id) => {
+    const shape = $(id), tokens = shape.getAttribute("d").match(/[A-Za-z]|-?\d*\.?\d+/g);
+    const isCopy = n => n.localName === "use" && n.getAttribute("href") === `#${id}`;
+    const parents = new Set([...document.querySelectorAll(`use[href="#${id}"]`)].map(u => u.parentNode));
+    for (const parent of parents) {
+      let run = new Map();
+      const flush = () => { for (const [fill, { at, d }] of run) at.before(el("path", { d: d.join(" "), fill })); run = new Map(); };
+      for (const n of [...parent.children]) {
+        if (!isCopy(n)) { flush(); continue; }
+        const m = n.transform.baseVal.consolidate().matrix, fill = n.getAttribute("fill");
+        if (!run.has(fill)) run.set(fill, { at: n, d: [] });
+        const out = run.get(fill).d;
+        for (let i = 0; i < tokens.length; i++) {
+          if (/[A-Za-z]/.test(tokens[i])) { out.push(tokens[i]); continue; }
+          const x = +tokens[i], y = +tokens[++i];
+          out.push(f1(m.a * x + m.c * y + m.e), f1(m.b * x + m.d * y + m.f));
+        }
+      }
+      flush();
+    }
+    document.querySelectorAll(`use[href="#${id}"]`).forEach(u => u.remove());
+    shape.remove();
+  };
+  mergeCopies("ls-leaf");
+  mergeCopies("ls-blade");
+
   document.body.dataset.ready = "true";
 })().catch(error => { document.body.dataset.error = String(error); });
 </script>
