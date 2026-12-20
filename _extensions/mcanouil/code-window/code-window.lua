@@ -17,6 +17,7 @@ local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/loggin
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
 local pdoc = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/pandoc-helpers.lua'):gsub('%.lua$', ''))
 local html_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/html.lua'):gsub('%.lua$', ''))
+local engine = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/engine.lua'):gsub('%.lua$', ''))
 local cell_output = require(quarto.utils.resolve_path('_modules/cell-output.lua'):gsub('%.lua$', ''))
 local language = require(quarto.utils.resolve_path('_modules/language.lua'):gsub('%.lua$', ''))
 local code_annotations = nil
@@ -337,6 +338,15 @@ end
 --- @field lines_label string|nil Highlighted-lines spec for the title bar
 --- @field no_auto_filename boolean Whether this block refuses a derived name
 
+--- Check whether a block is hidden from sight and left to screen readers.
+--- Quarto hides only the code element, so a window around it would show a
+--- title bar with no code under it. A derived name is refused for such a block.
+--- @param block pandoc.CodeBlock
+--- @return boolean
+local function is_visually_hidden(block)
+  return block.classes:includes('visually-hidden')
+end
+
 --- Read what a block asks of the chrome, in the order and the way both format
 --- paths ask for it. Collapse is left out, because it is the one override that
 --- is HTML only and the Typst path never reads.
@@ -356,7 +366,8 @@ local function read_window_overrides(block, resolved)
     enabled = stringify_bool(resolved['code-window-enabled']) ~= 'false',
     style = read_block_style(resolved),
     lines_label = read_block_lines_label(block, resolved),
-    no_auto_filename = stringify_bool(resolved['code-window-no-auto-filename']) == 'true',
+    no_auto_filename = stringify_bool(resolved['code-window-no-auto-filename']) == 'true'
+      or is_visually_hidden(block),
   }
 end
 
@@ -818,7 +829,23 @@ local function process_html(block, resolved, auto_label)
   table.insert(block.classes, 'cw-auto')
   mark()
 
-  return quarto.DecoratedCodeBlock({ filename = label, code_block = block })
+  return engine.decorated_code_block(block, label)
+end
+
+--- Names of the HTML dependencies already registered for this document.
+--- @type table<string, boolean>
+local added_dependencies = {}
+
+--- Register an HTML dependency once per document, through the engine route
+--- that keeps the `head` script under both Quarto 1 and Quarto 2.
+--- @param dep table Dependency with a name and optional stylesheets, head
+local function add_html_dependency_once(dep)
+  if added_dependencies[dep.name] then
+    return
+  end
+  dep.version = html_mod.get_extension_version()
+  engine.add_html_dependency(dep)
+  added_dependencies[dep.name] = true
 end
 
 -- ============================================================================
@@ -1000,11 +1027,11 @@ function Meta(meta)
   end
 
   if CURRENT_FORMAT == 'html' then
-    html_mod.ensure_html_dependency({
+    add_html_dependency_once({
       name = EXTENSION_NAME,
       stylesheets = { 'style.css' },
     })
-    html_mod.ensure_html_dependency({
+    add_html_dependency_once({
       name = EXTENSION_NAME .. '-style-init',
       head = '<script>' .. make_style_js(CONFIG.style, CONFIG.collapse) .. '</script>',
     })
@@ -1447,4 +1474,5 @@ return {
   CONFIG = function() return CONFIG end,
   draws_chrome = draws_chrome,
   is_quarto_block = is_quarto_block,
+  is_visually_hidden = is_visually_hidden,
 }
