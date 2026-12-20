@@ -89,11 +89,8 @@ quarto render posts/2026-10-22-keisen-0-1
 quarto render posts/2026-11-02-nacho-3-0
 
 # 2026-12-21-quarto-ecosystem
-# The Python chunks use the standard library only, through the `python3` Jupyter kernel of `.venv`.
-# `assets/scripts/build-landscape.mjs` and `assets/clip/capture.mjs` are run by hand, because they drive a browser.
-# shellcheck source=/dev/null
-. .venv/bin/activate
+# `assets/scripts/snapshot.py`, `assets/scripts/build-landscape.mjs` and `assets/clip/capture.mjs`
+# are run by hand: they download the data or drive a browser, and their outputs are committed.
 quarto render posts/2026-12-21-quarto-ecosystem
-deactivate
 
 quarto render

@@ -15,8 +15,9 @@ To recompute one with `jq`, run it on `assets/data/extensions-2026-12-17.json`:
 import json
 from pathlib import Path
 
-import ecosystem
 import pytest
+
+import ecosystem
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 EXTENSIONS = DATA / "extensions-2026-12-17.json"

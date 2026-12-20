@@ -4,10 +4,10 @@ import argparse
 import json
 import subprocess
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
-from ecosystem import OWNER_MERGE
+from ecosystem import OWNER_MERGE, load, write_figures
 
 EXTENSIONS_URL = "https://m.canouil.dev/quarto-extensions/extensions.json"
 
@@ -18,7 +18,9 @@ def fetch_extensions(url: str, out: Path) -> int:
     """Download the extensions JSON to `out` and return the entry count."""
     with urllib.request.urlopen(url, timeout=60) as response:
         data = json.load(response)
-    out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    out.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     return len(data)
 
 
@@ -43,7 +45,9 @@ def fetch_creators(
 ) -> dict[str, str]:
     """Map lower-cased logins to display names and write them to `out`."""
     creators = {login.lower(): display_name(runner(login)) for login in logins}
-    out.write_text(json.dumps(creators, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    out.write_text(
+        json.dumps(creators, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     return creators
 
 
@@ -72,6 +76,8 @@ def main() -> None:
         owners(extensions_file), data_dir / f"creators-{args.date}.json"
     )
     print(f"{len(creators)} creators written")
+    write_figures(load(extensions_file), creators, data_dir / "figures.json")
+    print(f"Figures written to {data_dir / 'figures.json'}")
 
 
 if __name__ == "__main__":

@@ -13,3 +13,10 @@
 #let orange = rgb("#d0860f")
 
 #let fig = json("/assets/data/figures.json")
+#let names = json("/assets/data/creators-2026-12-17.json")
+#let creator(login) = link("https://github.com/" + login, names.at(lower(login), default: login))
+
+// The prose of index.qmd prints these numbers as plain text.
+#assert.eq((fig.total, fig.active, calc.round(100 * fig.active / fig.total)), (413, 256, 62))
+#assert.eq((fig.types.filter, fig.types.format), (201, 135))
+#assert.eq((fig.creators.first().login, fig.creators.first().total, fig.creators.first().active), ("mcanouil", 43, 43))

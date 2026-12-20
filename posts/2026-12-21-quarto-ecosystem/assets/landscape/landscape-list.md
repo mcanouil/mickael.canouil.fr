@@ -1,0 +1,28 @@
+- **Pandoc** (Bedrock): The universal document converter. Quarto builds on it to turn Markdown into HTML, PDF, Word, Typst, slides and more. [pandoc.org](https://pandoc.org).
+- **Extensions Updater** (Mycelium · tooling): A GitHub Action that keeps extensions up to date, like Dependabot. Watch the pulses: new versions travel through the network into every extension's roots. [github.com/mcanouil/quarto-extensions-updater](https://github.com/mcanouil/quarto-extensions-updater).
+- **Extension Test** (Mycelium · tooling): Experimental: a work-in-progress testing framework for Quarto extensions. [github.com/mcanouil/quarto-extension-test](https://github.com/mcanouil/quarto-extension-test).
+- **Lua Modules** (Mycelium · tooling): Shared Lua modules that extensions can vendor. [github.com/mcanouil/quarto-lua-modules](https://github.com/mcanouil/quarto-lua-modules).
+- **Quarto** (The great oak): quarto-cli: the open-source scientific and technical publishing system built on Pandoc. [github.com/quarto-dev/quarto-cli](https://github.com/quarto-dev/quarto-cli).
+- **VS Code · Positron** (Branch · editor): The Quarto extension for VS Code and Positron: preview, completion, running cells. [github.com/quarto-dev/quarto](https://github.com/quarto-dev/quarto).
+- **Neovim** (Branch · editor): quarto-nvim: a Quarto mode for Neovim. [github.com/quarto-dev/quarto-nvim](https://github.com/quarto-dev/quarto-nvim).
+- **JupyterLab** (Branch · editor): jupyterlab-quarto: render Quarto markdown in JupyterLab. [github.com/quarto-dev/jupyterlab-quarto](https://github.com/quarto-dev/jupyterlab-quarto).
+- **R** (Branch · language): The R interface to the Quarto CLI. [github.com/quarto-dev/quarto-r](https://github.com/quarto-dev/quarto-r).
+- **Quarto Wizard** (Perched on VS Code · Positron): Find, install and update extensions from inside VS Code or Positron. [github.com/mcanouil/quarto-wizard](https://github.com/mcanouil/quarto-wizard).
+- **Quarto 2** (The young tree): Quarto 2: a faster, more collaborative new version, written in Rust. [github.com/quarto-dev/q2](https://github.com/quarto-dev/q2).
+- **Quarto Hub** (The nest · collaboration): An experimental Quarto editor in the browser, built on Quarto 2: it renders while you type, with shared links, comments and agents editing the same files. [quarto-dev.github.io/quarto-hub](https://quarto-dev.github.io/quarto-hub/).
+- **Posit Skills** (The hive · AI skills): Agent skills from Posit that teach AI assistants to write Quarto well. [github.com/posit-dev/skills](https://github.com/posit-dev/skills).
+- **Quarto Authoring** (Bee · AI skill): Write and edit Quarto documents, projects and extensions. [github.com/posit-dev/skills](https://github.com/posit-dev/skills).
+- **Brand YML** (Bee · AI skill): Create and apply _brand.yml files. [github.com/posit-dev/skills](https://github.com/posit-dev/skills).
+- **Alt Text** (Bee · AI skill): Write alt text for figures. [github.com/posit-dev/skills](https://github.com/posit-dev/skills).
+- **Actions** (Weather · publishing): GitHub Actions to install Quarto, render and publish. [github.com/quarto-dev/quarto-actions](https://github.com/quarto-dev/quarto-actions).
+- **Filters (201)** (Meadow · extensions): 201 extensions contribute filters. 413 extensions in all, 256 updated in the last 12 months. [m.canouil.dev/quarto-extensions](https://m.canouil.dev/quarto-extensions/).
+- **Formats (135)** (Meadow · extensions): 135 extensions contribute formats. 413 extensions in all, 256 updated in the last 12 months. [m.canouil.dev/quarto-extensions](https://m.canouil.dev/quarto-extensions/).
+- **Shortcodes (72)** (Meadow · extensions): 72 extensions contribute shortcodes. 413 extensions in all, 256 updated in the last 12 months. [m.canouil.dev/quarto-extensions](https://m.canouil.dev/quarto-extensions/).
+- **Reveal.js (55)** (Meadow · extensions): 55 extensions contribute Reveal.js plugins. 413 extensions in all, 256 updated in the last 12 months. [m.canouil.dev/quarto-extensions](https://m.canouil.dev/quarto-extensions/).
+- **Atelier** (Open greenhouse · project type): A documentation-website project type for Quarto, with accessible colours and HTML, Typst and Reveal.js output. [github.com/mcanouil/quarto-atelier](https://github.com/mcanouil/quarto-atelier).
+- **Awesome Quarto** (Signpost · discovery): A curated list of Quarto talks, tools, examples and articles. [github.com/mcanouil/awesome-quarto](https://github.com/mcanouil/awesome-quarto).
+- **Mickaël Canouil** (Tallest flowers · top active creator): 43 of 43 extensions active. [github.com/mcanouil](https://github.com/mcanouil).
+- **Emil Hvitfeldt** (Tallest flowers · top active creator): 34 of 37 extensions active. [github.com/emilhvitfeldt](https://github.com/emilhvitfeldt).
+- **James J Balamuta** (Tallest flowers · top active creator): 20 of 22 extensions active, across his coatless and coatless-quarto accounts. [github.com/coatless](https://github.com/coatless).
+- **Workflows** (Rain barrel · release and deploy): Reusable GitHub Actions workflows to release and deploy Quarto extensions and Reveal.js slides to GitHub Pages. [github.com/mcanouil/quarto-workflows](https://github.com/mcanouil/quarto-workflows).
+- **Extensions Directory** (Garden map · discovery): The searchable directory of Quarto extensions, built from the GitHub API. [m.canouil.dev/quarto-extensions](https://m.canouil.dev/quarto-extensions/).
