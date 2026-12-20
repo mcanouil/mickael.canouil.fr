@@ -62,9 +62,9 @@ my_total = next(c["total"] for c in creators if c["login"] == "mcanouil")
 
 Quarto 1.0 came out in July 2022.
 Back then, Quarto was a command-line tool that turned a Markdown file into a document, a website or a set of slides.
-Four years later, it's no longer only the CLI.
-There are hundreds of community extensions, editors that know about Quarto, skills for AI agents, GitHub Actions to publish, a registry to browse the extensions and tools to install and update them.
-This post tells how Quarto grew past the command line, and what part I played in it.
+Four years later, it's much more than the CLI.
+Around it grew hundreds of community extensions, editors, skills for AI agents, and tools to find and update extensions.
+This post is a tour of that ecosystem, and of my place in it.
 
 ![](featured.png){
   .img-featured
@@ -76,11 +76,11 @@ This post tells how Quarto grew past the command line, and what part I played in
 
 ## The Landscape
 
-Let's take an overview of this ecosystem first.
-Picture it as a landscape.
+Let's start with the big picture, drawn as a landscape.
 Quarto is an oak that grows on the rock of Pandoc.
 The editors are its branches, where people reach it every day.
-The extensions are a meadow around the oak, and some tools work underground, like the threads of a fungus, to keep the meadow healthy.
+The extensions are a meadow around the oak.
+Some tools work underground, like the threads of a fungus, to keep the meadow healthy.
 Hover over anything in the picture to see what it is and where it lives.
 
 ```{python}
@@ -137,31 +137,35 @@ print("\n:::")
 
 Everything starts with [Pandoc](https://pandoc.org), the document converter that Quarto is built on.
 Pandoc reads Markdown and writes almost any format.
-[Quarto](https://quarto.org), the `quarto-cli` repository of the [`quarto-dev`](https://github.com/quarto-dev) organisation, adds what a scientific document needs on top: code that runs, cross-references, projects and publishing.
-To try it, download Quarto from the [Get Started](https://quarto.org/docs/get-started/) page and render your first document:
+[Quarto](https://quarto.org) adds on top what a scientific document needs: code that runs, cross-references, projects and publishing.
+To try it, install Quarto from the [Get Started](https://quarto.org/docs/get-started/) page and render a document:
 
 ```bash
 quarto render hello.qmd
 ```
 
 Next to the oak, a younger tree grows from the same rock.
-[Quarto 2](https://github.com/quarto-dev/q2) is a rewrite in Rust, and the Quarto team now writes about it on the Posit Open Source blog: [What's next: Quarto 2](https://opensource.posit.co/blog/2026-04-06_whats-next-quarto-2/), [Quarto 2: Parsing and Source Maps](https://opensource.posit.co/blog/2026-05-07_quarto-2-parsing/) and [Quarto 2: Preview Share](https://opensource.posit.co/blog/2026-12-15_quarto-2-preview-share/).
+[Quarto 2](https://github.com/quarto-dev/q2) is a rewrite in Rust.
+The Quarto team shares its progress on the Posit Open Source blog: [What's next: Quarto 2](https://opensource.posit.co/blog/2026-04-06_whats-next-quarto-2/), [Quarto 2: Parsing and Source Maps](https://opensource.posit.co/blog/2026-05-07_quarto-2-parsing/) and [Quarto 2: Preview Share](https://opensource.posit.co/blog/2026-12-15_quarto-2-preview-share/).
 
 ::: {.highlight}
 
-**Quarto 1 for today, Quarto 2 for tomorrow:** Quarto 2 is experimental, and `quarto-cli` is still what you install for production work.
+**Quarto 1 for today, Quarto 2 for tomorrow:** Quarto 2 is experimental, and `quarto-cli` is still what you install for production work today.
 
 :::
 
 Quarto Hub is the nest in the young tree, where several birds sing in one place.
-It is a Quarto editor in the browser, built on Quarto 2, that renders while you type.
+That's the collaborative editing the community has long waited for, and it's coming!
 You share a link, you leave comments, and agents can edit the same files as you.
-It is experimental, and the [public preview](https://public-preview.quarto-hub.com) is invite-only for now.
-There is a [summary site](https://quarto-dev.github.io/quarto-hub), and the source lives in [`quarto-dev/q2`](https://github.com/quarto-dev/q2).
+You can read more on the [summary site](https://quarto-dev.github.io/quarto-hub).
+
+On 8 December 2026, the team announced that Quarto 2 is nearing an official release, maybe as soon as January 2027.
+It comes as a separate `q2` binary that sits next to Quarto 1, and the team reports it is about 50 times faster.
+The [full announcement](https://github.com/quarto-dev/q2/discussions/1495) lists what works today and what is still missing.
 
 The weather of the landscape is [`quarto-actions`](https://github.com/quarto-dev/quarto-actions).
 These GitHub Actions install Quarto, render a project and publish it, so a document can go live each time you push.
-Two steps in a workflow are enough to render a project on GitHub:
+Two steps in a workflow are enough to render a project:
 
 ```yaml
 - uses: quarto-dev/quarto-actions/setup@v2
@@ -170,29 +174,17 @@ Two steps in a workflow are enough to render a project on GitHub:
 
 ## The Editors
 
-Most people meet Quarto in an editor, not in a terminal.
-The [VS Code and Positron extension](https://github.com/quarto-dev/quarto) gives you the preview, completion and cells you can run.
-Positron ships with it, and VS Code users can add it in one click.
+Most people meet Quarto in an editor, not in a terminal, or at least that was still true in 2026.
+The [VS Code and Positron extension](https://github.com/quarto-dev/quarto) gives you the preview, completion, and cells you can run.
+Positron ships with it, and in VS Code you can add it in one click.
 
 [Install the Quarto extension in VS Code](vscode:extension/quarto.quarto){.btn .btn-outline-primary .btn-sm}
 
 Other editors have their own branch.
-[`quarto-nvim`](https://github.com/quarto-dev/quarto-nvim) covers Neovim, [`jupyterlab-quarto`](https://github.com/quarto-dev/jupyterlab-quarto) covers JupyterLab, and the [`quarto`](https://github.com/quarto-dev/quarto-r) package renders and publishes from the R console.
+[`quarto-nvim`](https://github.com/quarto-dev/quarto-nvim) covers Neovim and [`jupyterlab-quarto`](https://github.com/quarto-dev/jupyterlab-quarto) covers JupyterLab.
+In R, the [`quarto`](https://github.com/quarto-dev/quarto-r) package renders and publishes from the console, as long as Quarto itself is installed.
 
 ::: {.panel-tabset}
-
-## Neovim
-
-Add the plugin to your [lazy.nvim](https://github.com/folke/lazy.nvim) specification:
-
-```lua
-return {
-  {
-    "quarto-dev/quarto-nvim",
-    dependencies = { "jmbuhr/otter.nvim", "nvim-treesitter/nvim-treesitter" },
-  },
-}
-```
 
 ## JupyterLab
 
@@ -212,9 +204,9 @@ quarto::quarto_render("hello.qmd")
 ## The AI Agents
 
 AI coding agents now write a good share of Quarto documents, and they write them better when someone teaches them how.
-The [`posit-dev/skills`](https://github.com/posit-dev/skills) repository holds skills that do that.
+That's what the skills in the [`posit-dev/skills`](https://github.com/posit-dev/skills) repository are for.
 Its `quarto` group has [`quarto-authoring`](https://github.com/posit-dev/skills/tree/main/quarto/quarto-authoring), with [`brand-yml`](https://github.com/posit-dev/skills/tree/main/brand-yml) for brand files and [`alt-text`](https://github.com/posit-dev/skills/tree/main/alt-text) for accessible figures.
-In the landscape, they are bees that carry know-how from a hive.
+In the landscape, they are the bees that carry know-how from a hive.
 
 In Claude Code, add the repository as a plugin marketplace, then install the `quarto` group:
 
@@ -229,24 +221,14 @@ For other agents, such as Codex or Cursor, the `skills` command lists the skills
 npx skills add posit-dev/skills --list
 ```
 
-You don't call a skill by name.
-Ask for the task, and the agent loads the skill that matches it:
-
-```text
-Convert report.Rmd to a Quarto document and add alt text to its figures.
-```
-
 ## The Extensions Meadow
 
-Extensions are why Quarto grew so fast.
-An extension adds a format, a filter or a shortcode to Quarto without waiting for a new release, and anyone can write one.
+Extensions are where and why Quarto grew so fast.
+Anyone can write one to add a format, a filter or a shortcode, with no need to wait for a new Quarto release.
 The directory lists `{python} fig["total"]` extensions at the time of writing.[^counting]
 `{python} fig["active"]` of them, about `{python} share`%, had a push in the last twelve months, so most of the meadow is in flower.
 
-An extension can contribute more than one type, and I count it once for each type.
-That is why the types in the figure add up to `{python} sum(types.values())`, which is more than `{python} fig["total"]`.
-Filters are the largest group at `{python} types["filter"]`, followed by formats at `{python} types["format"]`.
-Shortcodes come next with `{python} types["shortcode"]`, then Reveal.js plugins with `{python} types["revealjs-plugin"]`.
+Filters lead with `{python} types["filter"]`, then formats with `{python} types["format"]`.
 
 ```{typst}
 //| file: assets/typst/statistics.typ
@@ -261,7 +243,7 @@ The total went up every year, and 2026 was the record so far.
 print(f"Three creators stand out by the number of extensions they keep active: {top_names}.")
 ```
 
-These are the ten most starred extensions among the active ones.
+Here are the ten most starred active extensions.
 
 ```{python}
 #| output: asis
@@ -278,8 +260,9 @@ for ext in fig["top_extensions"]:
 print("\n".join(rows))
 ```
 
-Each extension in the [extensions directory](https://m.canouil.dev/quarto-extensions/) comes with the command that installs it.
-For example, this adds the Font Awesome extension that the Quarto team maintains:
+The [extensions directory](https://m.canouil.dev/quarto-extensions/) is the place to find an extension and start using it.
+Each entry gives the install command, and a link that installs it with Quarto Wizard.
+For example, this command adds the Font Awesome extension that the Quarto team maintains:
 
 ```bash
 quarto add quarto-ext/fontawesome
@@ -287,19 +270,28 @@ quarto add quarto-ext/fontawesome
 
 ## The Magic Potion
 
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-8}
+
 I fell into Quarto the way Obelix fell into the cauldron of magic potion as a baby.
 In May 2022, before the 1.0 release, I was already trying it out and reporting issues.
 In July 2022, I started [Awesome Quarto](https://github.com/mcanouil/awesome-quarto), a curated list of resources that now has 2.2k stars, and wrote my first extensions.
-I have since merged 91 pull requests in `quarto-cli`, 93 in `quarto-web` and 12 in the VS Code and Positron extension.
-I am a community member and a contributor, working alongside the Quarto team.
+Since then, I have contributed fixes and features to `quarto-cli`, the documentation and the VS Code and Positron extension.
 
-![Obelix falls into the cauldron of magic potion, on the cover of *How Obelix Fell into the Magic Potion When He Was a Little Boy*. © Goscinny-Uderzo / Les Éditions Albert René, from [asterix.com](https://www.asterix.com/).](assets/images/obelix-magic-potion.jpg){fig-alt="A comic book cover: in a stone kitchen, little Obelix tumbles head first into a large golden cauldron while little Asterix stands on a stool beside it." fig-align="center" width="50%"}
+:::
+
+::: {.g-col-12 .g-col-md-4}
+
+![Obelix falls into the cauldron of magic potion, on the cover of *How Obelix Fell into the Magic Potion When He Was a Little Boy*. © Goscinny-Uderzo / Les Éditions Albert René, from [asterix.com](https://www.asterix.com/).](assets/images/obelix-magic-potion.jpg){fig-alt="A comic book cover: in a stone kitchen, little Obelix tumbles head first into a large golden cauldron while little Asterix stands on a stool beside it."}
+
+:::
+
+:::
 
 Obelix carves menhirs, and so did I.
 My first extensions were small stones, each with one job, such as Reveal.js themes and icons from Iconify.
 There are now `{python} creators[0]["total"]` of them, all `{python} creators[0]["active"]` still active, and some are much bigger than others.
-
-![Obelix in his finest clothes, from *Obelix and Co.*, the album where his menhir trade grows into an industry. © Goscinny-Uderzo / Les Éditions Albert René, from [asterix.com](https://www.asterix.com/).](assets/images/obelix-and-co.jpg){fig-alt="A cartoon of Obelix dressed up in striped trousers, a yellow sash and a pink cape, twirling his moustache with a blue bow." fig-align="center" width="50%"}
 
 ::: {.highlight}
 
@@ -310,19 +302,29 @@ There are now `{python} creators[0]["total"]` of them, all `{python} creators[0]
 ## The Castle
 
 A pile of menhirs is not a castle.
-As the stones grew in number, I started to cut them so they fit together, and the tools I built around them are the walls, the mortar and the roads.
-
-![Obelix takes the Roman architect away by the collar, from *The Mansions of the Gods*. © Goscinny-Uderzo / Les Éditions Albert René, from [asterix.com](https://www.asterix.com/).](assets/images/obelix-architect.jpg){fig-alt="A cartoon of Obelix striding along and holding the Roman architect up by the collar, while the architect kicks his legs and clutches a striped measuring pole." fig-align="center" width="50%"}
+As the stones grew in number, I started to cut them so they fit together.
+The tools I built around them are the walls, the mortar and the roads.
 
 - **Mortar:** [Lua Modules](https://m.canouil.dev/quarto-lua-modules/) is shared Lua code for colours, escaping, metadata and paths.
   About 18 of my repositories vendor it, so they behave the same way and a fix lands in all of them.
+  See it as reusable code that saves me from duplicating and maintaining many copies.
+  Even with an AI agent's help, burning tokens on copies that drift further apart each time is not a good use of them.
+  I wrote about [Lua best practices for extensions](/posts/2025-11-06-quarto-extensions-lua/) last year.
 - **Castle:** [Atelier](https://m.canouil.dev/quarto-atelier/) is a project type for documentation sites that bundles 21 of my extensions.
-  It is the castle built from the stones, and it also hosts the documentation of more than 40 of my projects, including its own.
+  It also hosts the documentation of more than 40 of my projects, including its own.
+  I [wrote about it in October](/posts/2026-10-05-quarto-atelier-project-type/), and I will again soon, as a lot has changed inside since then.
 - **Roads:** [Quarto Workflows](https://github.com/mcanouil/quarto-workflows) holds the reusable GitHub workflows that release an extension, package it and deploy its documentation.
   About 60 of my repositories call them, so a release looks the same everywhere.
+  I made them because the basic actions were not enough, and I didn't want to redo the same things all the time.
+  They are quite opinionated, and I will probably write more about them in the future.
 - **Repairs:** [Extensions Updater](https://m.canouil.dev/quarto-extensions-updater/) is a GitHub Action that opens a pull request when an extension in your project has a new version, the way Dependabot does for packages.
+  The [post from December 2025](/posts/2025-12-12-quarto-extensions-updater/) shows it at work.
 - **Map:** the [Quarto Extensions Directory](https://m.canouil.dev/quarto-extensions/) lists every community extension, so you can find a stone before you carve your own.
 - **Gate:** [Quarto Wizard](https://m.canouil.dev/quarto-wizard/) brings the directory into VS Code and Positron, where you install and update extensions without leaving the editor.
+  The directory tells it what is new, so it installs and updates an extension to its latest release.
+  That's something Quarto itself can't do yet: Quarto 1 takes the head of the `main` branch unless you name a tag, and Quarto 2 takes the default branch and has no `update` command yet.
+  Its releases have their own posts: [1.0.0](/posts/2025-10-20-quarto-wizard-1-0-0/), [2.0.0](/posts/2026-01-12-quarto-wizard-2-0-0/) and [3.3](/posts/2026-09-07-quarto-wizard-3-3/).
+  Version 4.0.0 comes in early 2027.
 
 ::: {.highlight}
 
@@ -330,16 +332,16 @@ As the stones grew in number, I started to cut them so they fit together, and th
 
 :::
 
-I built each piece when the work around the stones grew too heavy to do by hand.
-Releasing a few extensions by hand is fine, but not `{python} my_total`.
+I built each piece when the work around the stones became too heavy to do by hand.
+Releasing a few extensions by hand is fine, but not `{python} my_total` of them.
 Finding an extension used to mean searching GitHub, so the directory came first, then Quarto Wizard to bring it into the editor.
 
 [Install Quarto Wizard in VS Code](vscode:extension/mcanouil.quarto-wizard){.btn .btn-outline-primary .btn-sm}
 [Install Quarto Wizard in Positron](positron:extension/mcanouil.quarto-wizard){.btn .btn-outline-primary .btn-sm}
 
-Once it is installed, open the Command Palette and run `Quarto Wizard: Install Extensions`.
+Once it's installed, open the Command Palette and run `Quarto Wizard: Install Extensions`.
 Pick one or more extensions from the list, and Quarto Wizard adds them to your project.
-It is also on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=mcanouil.quarto-wizard) and [Open VSX](https://open-vsx.org/extension/mcanouil/quarto-wizard), and the [installation guide](https://m.canouil.dev/quarto-wizard/getting-started/installation.html) covers the other ways to get it.
+You can also get it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=mcanouil.quarto-wizard) or [Open VSX](https://open-vsx.org/extension/mcanouil/quarto-wizard).
 
 The other tools are a copy and paste away.
 
@@ -347,7 +349,7 @@ The other tools are a copy and paste away.
 
 ## Extensions Updater
 
-Add a workflow such as `.github/workflows/update-extensions.yml`, and it opens a pull request each time an extension of your project has a new version:
+Add this workflow as `.github/workflows/update-extensions.yml`:
 
 ```yaml
 name: Update Quarto Extensions
@@ -374,18 +376,14 @@ jobs:
 
 ## Lua Modules
 
-Copy a module such as `string.lua` into `_vendor/quarto-lua-modules/` in your extension, then load it from a filter:
-
-```lua
-local str = require(quarto.utils.resolve_path("_vendor/quarto-lua-modules/string.lua"):gsub("%.lua$", ""))
-print(str.escape_html("Hello <World>"))
-```
-
+Copy a module such as `string.lua` into `_vendor/quarto-lua-modules/` in your extension, and load it with `require` from your filter.
 The [vendoring guide](https://m.canouil.dev/quarto-lua-modules/vendoring.html) explains how to keep the copies up to date.
 
 ## Completions
 
 [Completions](https://m.canouil.dev/quarto-completions/) adds Tab completion for the `quarto` command.
+People asked for it for a long time, so they would not have to remember every command and option.
+Now that an AI agent often types the commands, it matters less, but it still helps when you type them yourself.
 On macOS and Linux, the installer detects your shell:
 
 ```bash
@@ -406,23 +404,27 @@ Then type `quarto ren` and press Tab.
 
 [Open in GitHub Codespaces](https://codespaces.new/mcanouil/quarto-codespaces?quickstart=1&devcontainer_path=.devcontainer%2Fdevcontainer.json){.btn .btn-outline-primary .btn-sm}
 
-The same image works locally as a Dev Container:
-
-```bash
-docker pull ghcr.io/mcanouil/quarto-codespaces:latest
-```
+The [workshop post](/posts/2025-05-19-quarto-codespaces/) shows how to use it for teaching.
+The same image, `ghcr.io/mcanouil/quarto-codespaces:latest`, works locally as a Dev Container.
 
 :::
 
-I build all of this on my own.
-Posit and the Quarto team don't support or endorse these projects, so questions and bug reports about them go to me, in each project's repository.
+These are my own projects, which I build and maintain myself.
+If you have a question or find a bug, open an issue in the project's repository, and I'll be happy to help.
+
+Since June 2026, I have used AI agents a lot in this work.
+They take on much of the routine coding, testing and writing, while I decide what to build and review what ships.
+All my Quarto work happens in my spare time, outside my main job, so they help me bring ideas to life that would otherwise take much longer.
 
 ## Coming Soon
 
-The castle is not finished, and four pieces get their official release in early 2027.
-I don't have a day to give you yet.
+The castle isn't finished yet.
+Four pieces get their official release in early 2027, but I can't give a date yet.
 
 - [Quarto Wizard 4.0.0](https://github.com/mcanouil/quarto-wizard) is the next major version of the editor extension.
+  It adds a `quarto-wizard` command-line tool, also called `qw`, to install and update extensions from a terminal.
+  The tool checks GitHub first, so a new version shows up as soon as it is tagged, and it won't overwrite an extension you have edited by hand.
+  It also records where each extension came from in the Quarto 2 format.
 - [Quarto Atelier](https://m.canouil.dev/quarto-atelier/) is the project type for accessible, brand-driven documentation sites.
   The [post from October](/posts/2026-10-05-quarto-atelier-project-type/) introduces it.
 - [Quarto Extension Test](https://m.canouil.dev/quarto-extension-test/) is a testing framework for extensions, the inspector that checks each stone.
@@ -438,14 +440,14 @@ This short clip sums up the story, from the first extensions in 2022 to the tool
 {{< clip assets/clip/quarto-ecosystem.mp4
   poster=assets/clip/poster.png
   aria-label="A 42-second clip that counts the Quarto extensions year by year, presents four upcoming tools and invites you to join the community."
-  description="From 2022 to 2026, the clip counts the community extensions and shows three each year: Hikmah Academic Quarto by Andrew Heiss, Closeread by Qmd Lab and Iconify by Mickaël Canouil in 2022; webR by James J Balamuta, Clean by Grant McDermott and apaquarto by W. Joel Schneider in 2023; Live by R for WebAssembly, marimo by marimo and diatypst by marten in 2024; Revealjs Editable by Emil Hvitfeldt, Ripper by James J Balamuta and the MCanouil format by Mickaël Canouil in 2025; Typst Render by Mickaël Canouil, Live Questions by Sean Davis and Timeline by Emil Hvitfeldt in 2026. It then presents Quarto Wizard 4.0.0, Atelier, Extension Test and Workflows as coming soon, states that they are independent projects not endorsed by Posit or the Quarto team, and ends with the invitation to share an extension, ask a question and help someone publish."
+  description="From 2022 to 2026, the clip counts the community extensions and shows three each year: Hikmah Academic Quarto by Andrew Heiss, Closeread by Qmd Lab and Iconify by Mickaël Canouil in 2022; webR by James J Balamuta, Clean by Grant McDermott and apaquarto by W. Joel Schneider in 2023; Live by R for WebAssembly, marimo by marimo and diatypst by marten in 2024; Revealjs Editable by Emil Hvitfeldt, Ripper by James J Balamuta and the MCanouil format by Mickaël Canouil in 2025; Typst Render by Mickaël Canouil, Live Questions by Sean Davis and Timeline by Emil Hvitfeldt in 2026. It then presents Quarto Wizard 4.0.0, Atelier, Extension Test and Workflows as coming soon, signs them as built and maintained by Mickaël Canouil, and ends with the invitation to share an extension, ask a question and help someone publish."
   autoplay loop >}}
 
 None of this grows without people.
-Share an extension and list it in the [extensions directory](https://m.canouil.dev/quarto-extensions/).
-Ask a question or help someone publish in the [Quarto Discussions](https://github.com/quarto-dev/quarto-cli/discussions).
+If you wrote an extension, share it and list it in the [extensions directory](https://m.canouil.dev/quarto-extensions/).
+And you can always ask a question, or help someone publish, in the [Quarto Discussions](https://github.com/quarto-dev/quarto-cli/discussions).
 
 [^counting]: The figures come from the directory as it was on 17 December 2026.
-    The GitHub counts in the post, such as stars, pull requests and repositories, were read on the same day.
+    The GitHub counts in the post, such as stars and repositories, were read on the same day.
     An extension is active when it had a push in the twelve months before that day, which is a rough measure, as a push from a bot counts too.
     `coatless` and `coatless-quarto` count as one creator.
