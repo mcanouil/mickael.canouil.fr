@@ -129,7 +129,11 @@ Most people meet Quarto in an editor, not in a terminal, or at least that was st
 The [VS Code and Positron extension](https://github.com/quarto-dev/quarto) gives you the preview, completion, and cells you can run.
 Positron ships with it, and in VS Code you can add it in one click.
 
+::: {.text-center}
+
 [Install the Quarto extension in VS Code](vscode:extension/quarto.quarto){.btn .btn-outline-primary .btn-sm}
+
+:::
 
 Other editors have their own branch.
 [`quarto-nvim`](https://github.com/quarto-dev/quarto-nvim) covers Neovim and [`jupyterlab-quarto`](https://github.com/quarto-dev/jupyterlab-quarto) covers JupyterLab.
@@ -155,22 +159,27 @@ quarto::quarto_render("hello.qmd")
 ## The AI Agents
 
 AI coding agents now write a good share of Quarto documents, and they write them better when someone teaches them how.
-That's what the skills in the [`posit-dev/skills`](https://github.com/posit-dev/skills) repository are for.
-Its `quarto` group has [`quarto-authoring`](https://github.com/posit-dev/skills/tree/main/quarto/quarto-authoring), with [`brand-yml`](https://github.com/posit-dev/skills/tree/main/brand-yml) for brand files and [`alt-text`](https://github.com/posit-dev/skills/tree/main/alt-text) for accessible figures.
+That's what skills are for.
 In the landscape, they are the bees that carry know-how from a hive.
 
-In Claude Code, add the repository as a plugin marketplace, then install the `quarto` group:
+I wrote the original `quarto-authoring` skill for the [`posit-dev/skills`](https://github.com/posit-dev/skills) repository.
+To keep it up to date, I now maintain it in my own plugin, [`quarto-skills`](https://github.com/mcanouil/quarto-skills), next to two other skills: `quarto-lua` for Lua shortcodes and filters, and `creating-quarto-extension` for the code of an extension.
+If you want up-to-date Quarto skills, I suggest you move to it.
 
-```text
-/plugin marketplace add posit-dev/skills
-/plugin install quarto@posit-dev-skills
+In Claude Code, add the repository as a plugin marketplace, then install the plugin:
+
+```bash
+claude plugin marketplace add mcanouil/quarto-skills
+claude plugin install quarto-skills@quarto-skills
 ```
 
 For other agents, such as Codex or Cursor, the `skills` command lists the skills and installs the ones you pick:
 
 ```bash
-npx skills add posit-dev/skills --list
+npx skills add mcanouil/quarto-skills --list
 ```
+
+The `posit-dev/skills` repository still has other useful skills, such as [`brand-yml`](https://github.com/posit-dev/skills/tree/main/brand-yml) for brand files and [`alt-text`](https://github.com/posit-dev/skills/tree/main/alt-text) for accessible figures.
 
 ## The Extensions Meadow
 
@@ -188,6 +197,7 @@ Filters lead with 201, then formats with 135.
 ```
 
 The total went up every year, and 2026 was the record so far.
+By the way, I drew this figure in Typst with [Gribouille](https://typst.app/universe/package/gribouille), and Quarto renders it with [typst-render](https://github.com/mcanouil/quarto-typst-render).
 
 ```{typst}
 //| format: html
@@ -223,11 +233,28 @@ Here are the ten most starred active extensions.
 
 The [extensions directory](https://m.canouil.dev/quarto-extensions/) is the place to find an extension and start using it.
 Each entry gives the install command, and a link that installs it with Quarto Wizard.
-For example, this command adds the Font Awesome extension that the Quarto team maintains:
+For example, here is how to add the Font Awesome extension that the Quarto team maintains:
+
+::: {.panel-tabset}
+
+## Quarto CLI
 
 ```bash
 quarto add quarto-ext/fontawesome
 ```
+
+## Quarto Wizard
+
+With Quarto Wizard installed, pick your editor, and it asks before it adds the extension to the open project.
+
+::: {.text-center}
+
+[Install in VS Code](vscode://mcanouil.quarto-wizard/install?repo=quarto-ext%2Ffontawesome){.btn .btn-outline-primary .btn-sm}
+[Install in Positron](positron://mcanouil.quarto-wizard/install?repo=quarto-ext%2Ffontawesome){.btn .btn-outline-primary .btn-sm}
+
+:::
+
+:::
 
 ## The Magic Potion
 
@@ -237,12 +264,17 @@ quarto add quarto-ext/fontawesome
 
 I fell into Quarto the way Obelix fell into the cauldron of magic potion as a baby.
 In May 2022, before the 1.0 release, I was already trying it out and reporting issues.
-In July 2022, I started [Awesome Quarto](https://github.com/mcanouil/awesome-quarto), a curated list of resources that now has 2.2k stars, and wrote my first extensions.
 Since then, I have contributed fixes and features to `quarto-cli`, the documentation and the VS Code and Positron extension.
 
 Obelix carves menhirs, and so did I.
 My first extensions were small stones, each with one job, such as Reveal.js themes and icons from Iconify.
 There are now 43 of them, all 43 still active, and some are much bigger than others.
+
+::: {.highlight}
+
+**Small stones first:** an extension that does one thing is easy to write, easy to test and easy for someone else to reuse.
+
+:::
 
 :::
 
@@ -254,11 +286,14 @@ There are now 43 of them, all 43 still active, and some are much bigger than oth
 
 :::
 
-::: {.highlight}
+Here is how it went, year by year:
 
-**Small stones first:** an extension that does one thing is easy to write, easy to test and easy for someone else to reuse.
-
-:::
+- **May 2022:** my [first issue](https://github.com/quarto-dev/quarto-cli/issues/794) on `quarto-cli`, about Quarto and `renv`.
+- **July 2022:** my [first pull request](https://github.com/quarto-dev/quarto-cli/pull/1308) merged into `quarto-cli`, my first extensions, two Reveal.js themes, and [Awesome Quarto](https://github.com/mcanouil/awesome-quarto), a curated list of resources that now has 2.2k stars.
+- **December 2023:** the [Quarto Extensions Directory](https://m.canouil.dev/quarto-extensions/).
+- **November 2024:** the first version of [Quarto Wizard](https://m.canouil.dev/quarto-wizard/), which reached [1.0.0](/posts/2025-10-20-quarto-wizard-1-0-0/) in October 2025.
+- **2025:** [Quarto Workflows](https://github.com/mcanouil/quarto-workflows) in April and [Extensions Updater](https://m.canouil.dev/quarto-extensions-updater/) in October.
+- **2026:** [Atelier](https://m.canouil.dev/quarto-atelier/) in July, and 43 extensions by December.
 
 ## The Castle
 
@@ -271,14 +306,17 @@ The tools I built around them are the walls, the mortar and the roads.
   See it as reusable code that saves me from duplicating and maintaining many copies.
   Even with an AI agent's help, burning tokens on copies that drift further apart each time is not a good use of them.
   I wrote about [Lua best practices for extensions](/posts/2025-11-06-quarto-extensions-lua/) last year.
-- **Castle:** [Atelier](https://m.canouil.dev/quarto-atelier/) is a project type for documentation sites that bundles 21 of my extensions.
-  It also hosts the documentation of more than 40 of my projects, including its own.
+- **Castle:** [Atelier](https://m.canouil.dev/quarto-atelier/), my own project type, is the castle itself.
+  It builds accessible, brand-driven documentation sites, and the same pages also render to a Typst PDF and Reveal.js slides.
+  A workshop mode turns a site into a course.
+  It bundles 21 of my extensions and hosts the documentation of more than 40 of my projects, including its own.
   I [wrote about it in October](/posts/2026-10-05-quarto-atelier-project-type/), and I will again soon, as a lot has changed inside since then.
 - **Roads:** [Quarto Workflows](https://github.com/mcanouil/quarto-workflows) holds the reusable GitHub workflows that release an extension, package it and deploy its documentation.
   About 60 of my repositories call them, so a release looks the same everywhere.
   I made them because the basic actions were not enough, and I didn't want to redo the same things all the time.
   They are quite opinionated, and I will probably write more about them in the future.
 - **Repairs:** [Extensions Updater](https://m.canouil.dev/quarto-extensions-updater/) is a GitHub Action that opens a pull request when an extension in your project has a new version, the way Dependabot does for packages.
+  It reads the directory to know which extensions have moved, and it runs on the same core library as Quarto Wizard, so both see the same versions.
   The [post from December 2025](/posts/2025-12-12-quarto-extensions-updater/) shows it at work.
 - **Map:** the [Quarto Extensions Directory](https://m.canouil.dev/quarto-extensions/) lists every community extension, so you can find a stone before you carve your own.
 - **Gate:** [Quarto Wizard](https://m.canouil.dev/quarto-wizard/) brings the directory into VS Code and Positron, where you install and update extensions without leaving the editor.
@@ -297,8 +335,12 @@ I built each piece when the work around the stones became too heavy to do by han
 Releasing a few extensions by hand is fine, but not 43 of them.
 Finding an extension used to mean searching GitHub, so the directory came first, then Quarto Wizard to bring it into the editor.
 
+::: {.text-center}
+
 [Install Quarto Wizard in VS Code](vscode:extension/mcanouil.quarto-wizard){.btn .btn-outline-primary .btn-sm}
 [Install Quarto Wizard in Positron](positron:extension/mcanouil.quarto-wizard){.btn .btn-outline-primary .btn-sm}
+
+:::
 
 Once it's installed, open the Command Palette and run `Quarto Wizard: Install Extensions`.
 Pick one or more extensions from the list, and Quarto Wizard adds them to your project.
@@ -363,7 +405,11 @@ Then type `quarto ren` and press Tab.
 
 [Codespaces](https://m.canouil.dev/quarto-codespaces/) opens a ready-to-render environment with Quarto, R, Python and Julia in your browser:
 
+::: {.text-center}
+
 [Open in GitHub Codespaces](https://codespaces.new/mcanouil/quarto-codespaces?quickstart=1&devcontainer_path=.devcontainer%2Fdevcontainer.json){.btn .btn-outline-primary .btn-sm}
+
+:::
 
 The [workshop post](/posts/2025-05-19-quarto-codespaces/) shows how to use it for teaching.
 The same image, `ghcr.io/mcanouil/quarto-codespaces:latest`, works locally as a Dev Container.
@@ -379,7 +425,7 @@ All my Quarto work happens in my spare time, outside my main job, so they help m
 
 ## Coming Soon
 
-The castle isn't finished yet.
+The "castle" isn't finished yet, and neither is Atelier.
 Four pieces get their official release in early 2027, but I can't give a date yet.
 
 - [Quarto Wizard 4.0.0](https://github.com/mcanouil/quarto-wizard) is the next major version of the editor extension.
