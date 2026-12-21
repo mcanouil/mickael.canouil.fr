@@ -20,3 +20,6 @@
 #assert.eq((fig.total, fig.active, calc.round(100 * fig.active / fig.total)), (413, 256, 62))
 #assert.eq((fig.types.filter, fig.types.format), (201, 135))
 #assert.eq((fig.creators.first().login, fig.creators.first().total, fig.creators.first().active), ("mcanouil", 43, 43))
+#let iconify-stars = json("/assets/data/extensions-2026-12-17.json").at("mcanouil/quarto-iconify").stargazerCount
+#assert.eq((fig.top_extensions.len(), fig.top_extensions.last().stargazerCount - iconify-stars), (10, 3))
+#assert(fig.top_extensions.all(e => e.owner != "mcanouil"))
