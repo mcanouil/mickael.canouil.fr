@@ -107,7 +107,7 @@ end
 -- ============================================================================
 
 --- Load optional skylighting hot-fix module from sibling file.
---- @return table Module table with .filters and .set_wrapper, or empty table
+--- @return table Module table with .filters and .configure, or empty table
 local function load_skylighting_hotfix_module()
   local ok, result = pcall(require,
     quarto.utils.resolve_path('_modules/hotfix/skylighting-typst-fix.lua'):gsub('%.lua$', ''))
@@ -155,8 +155,8 @@ for _, subfilter in ipairs(skylighting_mod.filters or {}) do
       if not cfg.hotfix_skylighting then
         return nil
       end
-      if skylighting_mod.set_wrapper then
-        skylighting_mod.set_wrapper(cfg.typst_wrapper)
+      if skylighting_mod.configure then
+        skylighting_mod.configure(cfg)
       end
       return handler(...)
     end

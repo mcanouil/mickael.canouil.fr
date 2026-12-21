@@ -88,4 +88,9 @@ quarto render posts/2026-10-05-quarto-atelier-project-type
 quarto render posts/2026-10-22-keisen-0-1
 quarto render posts/2026-11-02-nacho-3-0
 
+# 2026-12-21-quarto-ecosystem
+# `assets/scripts/snapshot.py`, `assets/scripts/build-landscape.mjs` and `assets/clip/capture.mjs`
+# are run by hand: they download the data or drive a browser, and their outputs are committed.
+quarto render posts/2026-12-21-quarto-ecosystem
+
 quarto render

@@ -34,6 +34,7 @@ local checker = nil
 --- @field typst_wrapper string Typst wrapper function name
 --- @field hotfix_code_annotations boolean Whether to apply the code-annotations hot-fix for Typst
 --- @field hotfix_skylighting boolean Whether to apply the Skylighting hot-fix for Typst
+--- @field inline_code_background boolean Whether the hot-fix boxes Typst inline code in a background colour
 
 local VALID_STYLES = { ['default'] = true, ['macos'] = true, ['windows'] = true }
 
@@ -44,10 +45,10 @@ local ATTRIBUTE_PREFIX = 'code-window-'
 --- Defaults for the two cases where the schema cannot answer: a format the
 --- extension does not act on, where the check never runs, and a schema that
 --- could not be read, which is a state this extension renders through rather
---- than stopping for. Everywhere else _schema.yml decides these six, so the
+--- than stopping for. Everywhere else _schema.yml decides these seven, so the
 --- values below are a fallback and not a second place to change one of them.
 --- HOTFIX_DEFAULTS, below, is the same kind of fallback for the hot-fixes.
---- All six stay listed, because the second case has nothing else to read
+--- All seven stay listed, because the second case has nothing else to read
 --- from, and an option added to the schema needs an entry here as well or it
 --- has no default at all on a format the extension does not act on.
 --- Where the two disagree, the schema wins on html and typst, so treat a
@@ -61,6 +62,7 @@ local FALLBACK_DEFAULTS = {
   ['wrapper'] = 'code-window',
   ['collapse'] = 'false',
   ['lines-label'] = 'true',
+  ['inline-code-background'] = 'true',
 }
 
 local VALID_COLLAPSE = {
@@ -82,6 +84,10 @@ local CURRENT_FORMAT = nil
 local CONFIG = nil
 local TYPST_BG_COLOUR = nil
 local ANNOTATION_BLOCK_COUNTER = 0
+--- The annotation numbers of each annotated block whose code line carries a
+--- label, keyed by block ID. Only the Skylighting hot-fix writes those labels.
+--- @type table<integer, table<integer, boolean>>
+local ANNOTATION_TARGETS = {}
 
 -- ============================================================================
 -- CELL OUTPUT
@@ -449,21 +455,40 @@ local TYPST_ANNOTATION_DEF = [==[
   )[#set text(size: 5.5pt, fill: c); #align(center + horizon, str(n))])
 }
 
-#let code-window-annotation-item(block-id, n, content) = {
+// has-target: whether a code line carries the label of this item. The filter
+// knows it from the annotation data; a query on the label made the layout of
+// some documents fail to converge.
+#let code-window-annotation-item(block-id, n, has-target: false, content) = {
   let lbl-prefix = "cw-" + str(block-id) + "-"
-  context {
-    let target = label(lbl-prefix + "line-" + str(n))
-    let has-target = query(target).len() > 0
-    [#block(above: 0.4em, below: 0.4em)[
-      #if has-target {
-        link(target)[#code-window-circled-number(n)]
-      } else {
-        code-window-circled-number(n)
-      }
-      #h(0.4em)
-      #content
-    ] #label(lbl-prefix + "item-" + str(n))]
+  let target = label(lbl-prefix + "line-" + str(n))
+  [#block(above: 0.4em, below: 0.4em)[
+    #if has-target {
+      link(target)[#code-window-circled-number(n)]
+    } else {
+      code-window-circled-number(n)
+    }
+    #h(0.4em)
+    #content
+  ] #label(lbl-prefix + "item-" + str(n))]
+}
+
+// An annotated code line with its marker in a column of its own, so the
+// marker stays on the first row when the line wraps. The marker links to its
+// annotation item. The first line of an annotation carries the label that the
+// item links back to. The window sets an inset on every block, so the cells
+// reset it.
+#let _cw-annotated-line(line, annot-data, n, first: false) = {
+  let lbl-prefix = "cw-" + str(annot-data.block-id) + "-"
+  let marker = link(label(lbl-prefix + "item-" + str(n)))[
+    #code-window-circled-number(n, bg-colour: annot-data.bg-colour)
+  ]
+  if first {
+    marker = [#marker#label(lbl-prefix + "line-" + str(n))]
   }
+  box(width: 100%, {
+    set block(inset: 0pt, above: 0pt, below: 0pt)
+    grid(columns: (1fr, auto), column-gutter: 0.5em, line, marker)
+  })
 }
 
 #let code-window-annotated-content(content, annotations: (:), bg-colour: none, block-id: 0) = {
@@ -686,6 +711,28 @@ end
 local function next_block_id()
   ANNOTATION_BLOCK_COUNTER = ANNOTATION_BLOCK_COUNTER + 1
   return ANNOTATION_BLOCK_COUNTER
+end
+
+--- Record the annotation numbers of a block that a code line labels.
+--- @param block_id integer
+--- @param annotations table<integer, integer> Line number to annotation number
+local function record_annotation_targets(block_id, annotations)
+  local targets = {}
+  if CONFIG.hotfix_skylighting then
+    for _, annot_num in pairs(annotations) do
+      targets[annot_num] = true
+    end
+  end
+  ANNOTATION_TARGETS[block_id] = targets
+end
+
+--- Turn the annotation list of a block into Typst annotation items.
+--- @param ol pandoc.OrderedList
+--- @param block_id integer
+--- @return pandoc.List
+local function annotation_items(ol, block_id)
+  return code_annotations.ordered_list_to_typst_blocks(
+    ol, CONFIG.typst_wrapper, block_id, ANNOTATION_TARGETS[block_id] or {})
 end
 
 --- Build the Typst bg-colour parameter string.
@@ -955,6 +1002,7 @@ function Meta(meta)
     extension = EXTENSION_NAME,
     keys = {
       'auto-filename', 'style', 'cell-output', 'wrapper', 'collapse', 'lines-label',
+      'inline-code-background',
     },
     meta = meta,
     defaults = defaults,
@@ -1012,6 +1060,7 @@ function Meta(meta)
     lines_label = opts['lines-label'] == 'true',
     hotfix_code_annotations = hotfix['code-annotations'],
     hotfix_skylighting = hotfix['skylighting'],
+    inline_code_background = opts['inline-code-background'] == 'true',
     code_annotations = annotations_enabled,
   }
 
@@ -1178,6 +1227,9 @@ local function process_typst_block(block, next_block)
   local consumed_next = false
   local result = {}
   local block_id = has_annotations and next_block_id() or 0
+  if has_annotations then
+    record_annotation_targets(block_id, annotations)
+  end
 
   if has_window and has_annotations then
     table.insert(result, typst_code_window_open(
@@ -1202,9 +1254,7 @@ local function process_typst_block(block, next_block)
   if has_annotations
       and next_block
       and code_annotations.is_annotation_ordered_list(next_block) then
-    local wrapper_prefix = CONFIG.typst_wrapper
-    local annot_blocks = code_annotations.ordered_list_to_typst_blocks(
-      next_block, wrapper_prefix, block_id)
+    local annot_blocks = annotation_items(next_block, block_id)
     for _, ab in ipairs(annot_blocks) do
       table.insert(result, ab)
     end
@@ -1330,8 +1380,7 @@ local function process_typst_blocks(blocks, wrap_codeblocks)
       if inner_pending then
         local next_blk = blocks[i + 1]
         if next_blk and code_annotations.is_annotation_ordered_list(next_blk) then
-          local annot_blocks = code_annotations.ordered_list_to_typst_blocks(
-            next_blk, CONFIG.typst_wrapper, inner_pending)
+          local annot_blocks = annotation_items(next_blk, inner_pending)
           for _, ab in ipairs(annot_blocks) do
             table.insert(new_blocks, ab)
           end
