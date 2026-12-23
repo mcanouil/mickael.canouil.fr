@@ -17,7 +17,7 @@ local other_writer = require(quarto.utils.resolve_path('clip-other.lua'):gsub('%
 
 --- Answer the empty result that fits where the shortcode is written.
 --- @param context string `block`, `inline` or `text`
---- @return pandoc.Null|pandoc.Inlines|string
+--- @return table|pandoc.Inlines|string
 local function empty_result(context)
   if context == 'text' then
     return ''
@@ -25,7 +25,7 @@ local function empty_result(context)
   if context == 'inline' then
     return pandoc.Inlines({})
   end
-  return pandoc.Null()
+  return {}
 end
 
 --- Shortcode handler for clip.
