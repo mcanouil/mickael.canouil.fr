@@ -79,7 +79,7 @@ local function project_relative_output()
 end
 
 --- Whether the page is the project's 404 page.
---- @param relative_output string The output path relative to the project root
+--- @param relative_output string The output path relative to the output directory
 --- @return boolean
 local function is_not_found_page(relative_output)
   return relative_output == NOT_FOUND_FILE
@@ -89,7 +89,7 @@ end
 --- Matches the URL Quarto's own `canonical-url` builds: a directory index is
 --- served from its directory rather than from `index.html`, so `index.html`
 --- maps to the site root and `<directory>/index.html` to `<directory>/`.
---- @param relative_output string The output path relative to the project root
+--- @param relative_output string The output path relative to the output directory
 --- @return string The served path, empty at the site root
 local function served_path(relative_output)
   if relative_output == INDEX_FILE then
@@ -103,7 +103,7 @@ local function served_path(relative_output)
 end
 
 --- The Open Graph type for the page.
---- @param relative_output string The output path relative to the project root
+--- @param relative_output string The output path relative to the output directory
 --- @return string
 local function og_type(relative_output)
   if relative_output:sub(1, #POSTS_DIRECTORY) == POSTS_DIRECTORY then
@@ -118,7 +118,7 @@ end
 --- in `_quarto.yml` so the URL is written once, and so this matches the
 --- canonical link Quarto builds from `website.site-url`.
 --- @param meta table The document metadata
---- @param relative_output string The output path relative to the project root
+--- @param relative_output string The output path relative to the output directory
 --- @return string|nil The absolute URL, or nil when `site-url` is unset
 local function page_url(meta, relative_output)
   local site_url = meta_mod.get_metadata_value(meta, EXTENSION_NAME, 'site-url')
