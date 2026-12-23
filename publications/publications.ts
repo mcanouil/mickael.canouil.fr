@@ -2,12 +2,18 @@
 // Pre-render: convert publications/publications.bib to a CSL YAML feed
 // (publications/publications.yml) and a Quarto listing page
 // (publications/index.qmd) wired to assets/listing-templates/publications.ejs.md.
-// Executed by Quarto's bundled Deno runtime; paths are relative to project root.
+// Quarto 1 runs this script with Deno, and Quarto 2 runs it with Node,
+// so it uses `node:` modules only. Paths are relative to the project root.
 //
 // @license MIT
 // @copyright 2026 Mickaël Canouil
 // @author Mickaël Canouil
-export {};
+import { execFile } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
+import process from "node:process";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 
 const AUTHOR_FAMILY = "Canouil";
 const BIB_FILE = "publications/publications.bib";
@@ -70,8 +76,8 @@ function utf8Base64(s: string): string {
 }
 
 function shouldSkip(): boolean {
-  const renderAll = Deno.env.get("QUARTO_PROJECT_RENDER_ALL") ?? "";
-  const inputFiles = Deno.env.get("QUARTO_PROJECT_INPUT_FILES") ?? "";
+  const renderAll = process.env.QUARTO_PROJECT_RENDER_ALL ?? "";
+  const inputFiles = process.env.QUARTO_PROJECT_INPUT_FILES ?? "";
   return renderAll === "" && inputFiles.includes("publications/index.qmd");
 }
 
@@ -109,18 +115,34 @@ function parseRawFields(entry: string): RawFields {
   };
 }
 
-async function pandocAll(bibPath: string): Promise<string> {
-  const cmd = new Deno.Command("quarto", {
-    args: ["pandoc", bibPath, "--standalone", "--from=bibtex", "--to=markdown"],
-    stdout: "piped",
-    stderr: "piped",
-  });
-  const { code, stdout, stderr } = await cmd.output();
-  if (code !== 0) {
-    const err = new TextDecoder().decode(stderr);
-    throw new Error(`quarto pandoc failed (${code}): ${err}`);
+// Engine status: workaround (q2).
+// Reason: q2 lists `quarto pandoc` but does not implement it.
+// Upstream: not filed.
+// Remove when: `quarto pandoc --version` succeeds on q2.
+async function pandocCommand(): Promise<string[]> {
+  const candidates = [["quarto", "pandoc"], ["pandoc"]];
+  for (const candidate of candidates) {
+    const [command, ...args] = candidate;
+    try {
+      await execFileAsync(command, [...args, "--version"]);
+      return candidate;
+    } catch {
+      // Not available: try the next candidate.
+    }
   }
-  return new TextDecoder().decode(stdout);
+  throw new Error(
+    "No Pandoc found: neither `quarto pandoc` nor `pandoc` runs. Install Pandoc and add it to the PATH.",
+  );
+}
+
+async function pandocAll(bibPath: string): Promise<string> {
+  const [command, ...args] = await pandocCommand();
+  const { stdout } = await execFileAsync(
+    command,
+    [...args, bibPath, "--standalone", "--from=bibtex", "--to=markdown"],
+    { maxBuffer: Infinity },
+  );
+  return stdout;
 }
 
 function splitCslEntries(pandocOut: string): string[][] {
@@ -306,7 +328,7 @@ function buildQmd(flagged: number, middle: number): string {
 async function main(): Promise<void> {
   if (shouldSkip()) return;
 
-  const bib = await Deno.readTextFile(BIB_FILE);
+  const bib = await readFile(BIB_FILE, "utf8");
   const rawEntries = splitRawEntries(bib);
   const pandocOut = await pandocAll(BIB_FILE);
   const cslEntries = splitCslEntries(pandocOut);
@@ -322,11 +344,11 @@ async function main(): Promise<void> {
   );
 
   const yml = processed.flatMap((p) => p.cslLines).join("\n") + "\n";
-  await Deno.writeTextFile(YML_FILE, yml);
+  await writeFile(YML_FILE, yml);
 
   const flagged = processed.filter((p) => p.hasFlag).length;
   const middle = processed.length - flagged;
-  await Deno.writeTextFile(QMD_FILE, buildQmd(flagged, middle));
+  await writeFile(QMD_FILE, buildQmd(flagged, middle));
 }
 
 await main();

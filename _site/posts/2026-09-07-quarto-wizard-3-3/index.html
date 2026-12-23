@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.12.3">
+<meta name="generator" content="quarto-1.12.4">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -100,14 +100,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-47ddeb68be0f8543b8416a52a9eb1e92.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a4b76dafea460450bc57331ae470150.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-47ddeb68be0f8543b8416a52a9eb1e92.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-99ada18cd88611aeca4b26e9a90e3221.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-fa6ca871eddd3a260850bfbed0098b58.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-99ada18cd88611aeca4b26e9a90e3221.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-80be58425a4a8bf659a4144a61fb78b0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-7ee65a2919a1e6e8cdd869da8c3a0ba0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-80be58425a4a8bf659a4144a61fb78b0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-7ea9fc31e45015b0a343604aa4675e42.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4542b81558ee39116116c2612e6ccf0f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-7ea9fc31e45015b0a343604aa4675e42.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../../site_libs/quarto-contrib/code-window-1.12.0/style.css" rel="stylesheet">
 <script>document.addEventListener("DOMContentLoaded",function(){
   var DEFAULT_COLLAPSE=null;
@@ -340,14 +340,24 @@ Beside the title, an editor window holds a Typst cell on the left and the previe
     const setStyleSentinel = (alternate) => {
       const value = alternate ? "alternate" : "default";
       if (!isFileUrl()) {
-        window.localStorage.setItem("quarto-color-scheme", value);
+        try {
+          window.localStorage.setItem("quarto-color-scheme", value);
+        } catch (e) {
+          // The browser blocks site storage: keep the choice for this page view.
+          localAlternateSentinel = value;
+        }
       } else {
         localAlternateSentinel = value;
       }
     }
     const getColorSchemeSentinel = () => {
       if (!isFileUrl()) {
-        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        let storageValue = null;
+        try {
+          storageValue = window.localStorage.getItem("quarto-color-scheme");
+        } catch (e) {
+          // The browser blocks site storage: use the in-memory value.
+        }
         return storageValue != null ? storageValue : localAlternateSentinel;
       } else {
         return localAlternateSentinel;
@@ -525,7 +535,7 @@ Beside the title, an editor window holds a Typst cell on the left and the previe
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#preview-a-typst-block" id="toc-preview-a-typst-block" class="nav-link active" data-scroll-target="#preview-a-typst-block">Preview a Typst Block</a>
+  <li><a href="#preview-a-typst-block" id="toc-preview-a-typst-block" class="nav-link active" aria-current="location" data-scroll-target="#preview-a-typst-block">Preview a Typst Block</a>
   <ul class="collapse">
   <li><a href="#where-the-image-appears" id="toc-where-the-image-appears" class="nav-link" data-scroll-target="#where-the-image-appears">Where the Image Appears</a></li>
   <li><a href="#three-kinds-of-block" id="toc-three-kinds-of-block" class="nav-link" data-scroll-target="#three-kinds-of-block">Three Kinds of Block</a></li>
@@ -567,7 +577,7 @@ length against body mass.
 <p>Put the cursor inside a Typst block, then run <strong>Quarto Wizard: Preview Typst Block</strong>, or select the code lens above the block. The cell below draws the penguins with <a href="https://m.canouil.dev/gribouille/">Gribouille</a>, and the image beside it is what the render produces.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-preview-panel-dark.webp" class="lightbox" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-preview-panel-dark.webp" title="Typst Block Preview" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A Quarto document with a Typst cell on the left and the Quarto Wizard
+<p><a href="assets/media/typst-preview-panel-dark.webp" class="lightbox dark-content" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-preview-panel-dark.webp" title="Typst Block Preview" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A Quarto document with a Typst cell on the left and the Quarto Wizard
 preview panel on the right, showing the scatter plot of penguin flipper
 length against body mass that the cell compiles to.
 "></a></p>
@@ -575,7 +585,7 @@ length against body mass that the cell compiles to.
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-preview-panel-light.webp" class="lightbox" data-gallery="quarto-wizard-light"><img src="assets/media/typst-preview-panel-light.webp" title="Typst Block Preview" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A Quarto document with a Typst cell on the left and the Quarto Wizard
+<p><a href="assets/media/typst-preview-panel-light.webp" class="lightbox light-content" data-gallery="quarto-wizard-light"><img src="assets/media/typst-preview-panel-light.webp" title="Typst Block Preview" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A Quarto document with a Typst cell on the left and the Quarto Wizard
 preview panel on the right, showing the scatter plot of penguin flipper
 length against body mass that the cell compiles to.
 "></a></p>
@@ -584,7 +594,7 @@ length against body mass that the cell compiles to.
 <p>The panel then follows the cursor, and it compiles again after each edit. Move the cursor to another block, of any of the three kinds, and the panel shows that one instead.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-preview-loop-dark.webp" class="lightbox" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-preview-loop-dark.webp" title="Typst Block Preview" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="The same document and preview panel, where the cursor visits a Typst
+<p><a href="assets/media/typst-preview-loop-dark.webp" class="lightbox dark-content" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-preview-loop-dark.webp" title="Typst Block Preview" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="The same document and preview panel, where the cursor visits a Typst
 cell, a raw block and a plain block in turn, and the compiled image
 follows every edit and every move.
 "></a></p>
@@ -592,7 +602,7 @@ follows every edit and every move.
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-preview-loop-light.webp" class="lightbox" data-gallery="quarto-wizard-light"><img src="assets/media/typst-preview-loop-light.webp" title="Typst Block Preview" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="The same document and preview panel, where the cursor visits a Typst
+<p><a href="assets/media/typst-preview-loop-light.webp" class="lightbox light-content" data-gallery="quarto-wizard-light"><img src="assets/media/typst-preview-loop-light.webp" title="Typst Block Preview" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="The same document and preview panel, where the cursor visits a Typst
 cell, a raw block and a plain block in turn, and the compiled image
 follows every edit and every move.
 "></a></p>
@@ -601,14 +611,14 @@ follows every edit and every move.
 <p>The panel writes a failure over the last good image of the same block. The preview therefore does not go empty while you type.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-preview-error-dark.webp" class="lightbox" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-preview-error-dark.webp" title="A Failure in the Typst Preview" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="The preview panel showing a compiler message about an invalid number
+<p><a href="assets/media/typst-preview-error-dark.webp" class="lightbox dark-content" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-preview-error-dark.webp" title="A Failure in the Typst Preview" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="The preview panel showing a compiler message about an invalid number
 suffix, with the last good image of the block still under it.
 "></a></p>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-preview-error-light.webp" class="lightbox" data-gallery="quarto-wizard-light"><img src="assets/media/typst-preview-error-light.webp" title="A Failure in the Typst Preview" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="The preview panel showing a compiler message about an invalid number
+<p><a href="assets/media/typst-preview-error-light.webp" class="lightbox light-content" data-gallery="quarto-wizard-light"><img src="assets/media/typst-preview-error-light.webp" title="A Failure in the Typst Preview" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="The preview panel showing a compiler message about an invalid number
 suffix, with the last good image of the block still under it.
 "></a></p>
 </figure>
@@ -637,14 +647,14 @@ Tip
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-preview-hover-dark.webp" class="lightbox" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-preview-hover-dark.webp" title="Typst Block Preview in a Hover" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A hover card over a Typst block, showing the compiled image of that
+<p><a href="assets/media/typst-preview-hover-dark.webp" class="lightbox dark-content" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-preview-hover-dark.webp" title="Typst Block Preview in a Hover" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A hover card over a Typst block, showing the compiled image of that
 block above the block itself.
 "></a></p>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-preview-hover-light.webp" class="lightbox" data-gallery="quarto-wizard-light"><img src="assets/media/typst-preview-hover-light.webp" title="Typst Block Preview in a Hover" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A hover card over a Typst block, showing the compiled image of that
+<p><a href="assets/media/typst-preview-hover-light.webp" class="lightbox light-content" data-gallery="quarto-wizard-light"><img src="assets/media/typst-preview-hover-light.webp" title="Typst Block Preview in a Hover" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A hover card over a Typst block, showing the compiled image of that
 block above the block itself.
 "></a></p>
 </figure>
@@ -700,14 +710,14 @@ block above the block itself.
 <p>A <code>file:</code> option and a <code>preamble:</code> option name a file. Hold <kbd>Ctrl</kbd>, or <kbd>Cmd</kbd> on macOS, and select the value to open that file in the editor.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-option-link-dark.webp" class="lightbox" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-option-link-dark.webp" title="Opening a File a Typst Option Names" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A Typst cell whose preamble option value is underlined as a link, with
+<p><a href="assets/media/typst-option-link-dark.webp" class="lightbox dark-content" data-gallery="quarto-wizard-dark"><img src="assets/media/typst-option-link-dark.webp" title="Opening a File a Typst Option Names" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A Typst cell whose preamble option value is underlined as a link, with
 the tooltip that names the file and says Cmd and click.
 "></a></p>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/typst-option-link-light.webp" class="lightbox" data-gallery="quarto-wizard-light"><img src="assets/media/typst-option-link-light.webp" title="Opening a File a Typst Option Names" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A Typst cell whose preamble option value is underlined as a link, with
+<p><a href="assets/media/typst-option-link-light.webp" class="lightbox light-content" data-gallery="quarto-wizard-light"><img src="assets/media/typst-option-link-light.webp" title="Opening a File a Typst Option Names" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A Typst cell whose preamble option value is underlined as a link, with
 the tooltip that names the file and says Cmd and click.
 "></a></p>
 </figure>
@@ -740,14 +750,14 @@ Important
 <p>Quarto Wizard has read that file for a while, to offer completion, hover documentation and diagnostics. A value of the wrong type, or a key the extension does not declare, is reported while you write.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/schema-diagnostics-dark.webp" class="lightbox" data-gallery="quarto-wizard-dark"><img src="assets/media/schema-diagnostics-dark.webp" title="Extension Schema Diagnostics" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A \_quarto.yml file where two extension options carry a squiggle, and
+<p><a href="assets/media/schema-diagnostics-dark.webp" class="lightbox dark-content" data-gallery="quarto-wizard-dark"><img src="assets/media/schema-diagnostics-dark.webp" title="Extension Schema Diagnostics" class="dark-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A \_quarto.yml file where two extension options carry a squiggle, and
 the Problems panel below reports a wrong type and an unknown option.
 "></a></p>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="assets/media/schema-diagnostics-light.webp" class="lightbox" data-gallery="quarto-wizard-light"><img src="assets/media/schema-diagnostics-light.webp" title="Extension Schema Diagnostics" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A \_quarto.yml file where two extension options carry a squiggle, and
+<p><a href="assets/media/schema-diagnostics-light.webp" class="lightbox light-content" data-gallery="quarto-wizard-light"><img src="assets/media/schema-diagnostics-light.webp" title="Extension Schema Diagnostics" class="light-content img-fluid hero-art quarto-figure quarto-figure-center figure-img" alt="A \_quarto.yml file where two extension options carry a squiggle, and
 the Problems panel below reports a wrong type and an unknown option.
 "></a></p>
 </figure>
@@ -818,7 +828,7 @@ the Problems panel below reports a wrong type and an unknown option.
 
 </section>
 
-<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en_gb">CC BY-NC-SA 4.0</a></div></div></section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@misc{canouil2026,
+<button type="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</button><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en_gb">CC BY-NC-SA 4.0</a></div></div></section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@misc{canouil2026,
   author = {CANOUIL, Mickaël},
   title = {Quarto {Wizard} 3.3: {Typst} {Preview} and {Schema}
     {Validation}},
@@ -826,7 +836,7 @@ the Problems panel below reports a wrong type and an unknown option.
   url = {https://mickael.canouil.fr/posts/2026-09-07-quarto-wizard-3-3/},
   langid = {en-GB}
 }
-</code></pre><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><div class="quarto-appendix-secondary-label">For attribution, please cite this work as:</div><div id="ref-canouil2026" class="csl-entry quarto-appendix-citeas" role="listitem">
+</code></pre><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><div class="quarto-appendix-secondary-label">For attribution, please cite this work as:</div><div id="ref-canouil2026" class="csl-entry quarto-appendix-citeas">
 CANOUIL, M. (2026-09-07). Quarto Wizard 3.3: Typst Preview and Schema
 Validation. <em>Mickael.canouil.fr</em>. <a href="https://mickael.canouil.fr/posts/2026-09-07-quarto-wizard-3-3/">https://mickael.canouil.fr/posts/2026-09-07-quarto-wizard-3-3/</a>
 </div></div></section></div></main> <!-- /main -->
@@ -1832,7 +1842,20 @@ Validation. <em>Mickael.canouil.fr</em>. <a href="https://mickael.canouil.fr/pos
       }
       container.classList.add('quarto-color-scheme-toggle-container');
       container.appendChild(toggle);
-      window.document.body.appendChild(container);
+      // Keep focus and reading order aligned with the page layout: the skip
+      // link and any fixed site or notebook preview header come before the
+      // toggle.
+      const header = window.document.querySelector(
+        "body > #quarto-header, body > #quarto-embed-header",
+      );
+      const skipLink = window.document.querySelector("body > #quarto-skip-link");
+      if (header) {
+        header.after(container);
+      } else if (skipLink) {
+        skipLink.after(container);
+      } else {
+        window.document.body.prepend(container);
+      }
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -2004,8 +2027,14 @@ Validation. <em>Mickael.canouil.fr</em>. <a href="https://mickael.canouil.fr/pos
           if (!link.classList.contains('no-external-icon')) {
           }
         }
-        if (opensNewContext(link)) {
-          describeNewWindow(link);
+      }
+      // Describe every link that opens a new tab, including the navigation
+      // links the selector above leaves without an external icon. Dropdown
+      // toggles open their menu instead of following the link.
+      var allLinks = (root || window.document).querySelectorAll('a[href]:not([data-bs-toggle="dropdown"])');
+      for (var j = 0; j < allLinks.length; j++) {
+        if (opensNewContext(allLinks[j])) {
+          describeNewWindow(allLinks[j]);
         }
       }
       };
