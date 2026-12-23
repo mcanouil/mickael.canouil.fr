@@ -121,10 +121,11 @@ function parseRawFields(entry: string): RawFields {
 // Remove when: `quarto pandoc --version` succeeds on q2.
 async function pandocCommand(): Promise<string[]> {
   const candidates = [["quarto", "pandoc"], ["pandoc"]];
-  for (const [command, ...args] of candidates) {
+  for (const candidate of candidates) {
+    const [command, ...args] = candidate;
     try {
       await execFileAsync(command, [...args, "--version"]);
-      return [command, ...args];
+      return candidate;
     } catch {
       // Not available: try the next candidate.
     }
